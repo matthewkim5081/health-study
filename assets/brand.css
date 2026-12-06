@@ -199,3 +199,9 @@ td:first-child{white-space:nowrap}
 .mode{display:flex;gap:6px;margin-bottom:14px}.mode button{flex:1;padding:10px 6px;border:2px solid var(--line);border-radius:30px;background:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;color:var(--sub)}.mode button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .mdg{word-break:keep-all}.mdg .maa span{width:30px;height:30px;font-size:14px}.mdg .maa{gap:5px}.mdg .mspurt em{white-space:nowrap}.mdg .mgp{grid-template-columns:84px 1fr}
 th:first-child{white-space:nowrap}
+/* 어른 건강 시리즈 = 네이비 */
+body.navy{--main:#27466e;--main-d:#1f3a5c;--main-l:#e3eaf4;--deco:#dfe7f2}
+body.navy .hero::before{background:#335a8a}
+body.navy .series{color:#cdd9ea}
+body.navy .hero .lead{color:#d5dfee}
+.sc.navy .badge{background:#27466e}
