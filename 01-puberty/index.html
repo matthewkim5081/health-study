@@ -9,12 +9,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="매튜의 건강공부 노트">
 <meta property="og:title" content="1편 성조숙증 바로 알기 · 매튜의 건강공부 노트">
-<meta property="og:description" content="발달의 5영역 · 2차 성징 단계 · 진성/가성 · 환경호르몬 · 성장호르몬 주사 — 읽으며 외우는 요약 노트·암기 카드·퀴즈">
+<meta property="og:description" content="발달의 5영역 · 2차 성징 단계 · 진성/가성 · 환경호르몬 · 성장호르몬 주사 — 읽으며 외우는 요약 노트와 퀴즈">
 <meta property="og:url" content="https://matthewkim5081.github.io/health-study/01-puberty/">
 <meta property="og:image" content="https://matthewkim5081.github.io/health-study/assets/og-01.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="description" content="발달의 5영역 · 2차 성징 단계 · 진성/가성 · 환경호르몬 · 성장호르몬 주사 — 읽으며 외우는 요약 노트·암기 카드·퀴즈">
+<meta name="description" content="발달의 5영역 · 2차 성징 단계 · 진성/가성 · 환경호르몬 · 성장호르몬 주사 — 읽으며 외우는 요약 노트와 퀴즈">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
@@ -22,12 +22,11 @@
   <a class="brand" href="../"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="32" height="38" rx="4" fill="none" stroke="currentColor" stroke-width="3.5"/><line x1="15" y1="5" x2="15" y2="43" stroke="currentColor" stroke-width="3"/><path d="M33 30c-9 1-13-5-11-13 8 0 13 5 11 13z" fill="#8fc7a6"/><path d="M33 30c-3-5-6-8-10-11" stroke="currentColor" stroke-width="2" fill="none"/></svg><div>매튜의 건강공부 노트<small>공부한 만큼, 나눠요</small></div></a>
   <div class="meta"><span class="badge">1편</span><span class="series">아이 성장 · 성조숙증 바로 알기</span></div>
   <h1>성조숙증, <em>키보다 발달</em>을 먼저</h1>
-  <p class="lead">요약 노트 · 암기 카드 · 퀴즈 — 외운 기록은 이 기기 브라우저에만 저장돼요</p>
+  <p class="lead">요약 노트 · 퀴즈(주관식·객관식) — 외운 기록은 이 기기 브라우저에만 저장돼요</p>
 </header>
 <nav><div class="in">
   <button data-t="notes" class="on">① 요약 노트</button>
-  <button data-t="cards">② 암기 카드</button>
-  <button data-t="quiz">③ 퀴즈</button>
+  <button data-t="cards">② 퀴즈</button>
 </div></nav>
 <main>
 
@@ -206,6 +205,7 @@
 
 <!-- ============ CARDS ============ -->
 <div class="tab" id="cards">
+  <div class="mode"><button data-m="cards" class="on">✍️ 주관식 · 떠올리고 확인</button><button data-m="quiz">✅ 객관식 · 4지선다</button></div>
   <div class="bar">
     <select id="deckSel"></select>
     <button id="onlyNo">모르는 것만</button>
@@ -219,7 +219,8 @@
 
 <!-- ============ QUIZ ============ -->
 <div class="tab" id="quiz">
-  <div class="bar"><button id="newQuiz">새 퀴즈 10문제</button><span class="prog" id="qprog"></span></div>
+  <div class="mode"><button data-m="cards">✍️ 주관식 · 떠올리고 확인</button><button data-m="quiz" class="on">✅ 객관식 · 4지선다</button></div>
+  <div class="bar"><button id="newQuiz">새 객관식 10문제</button><span class="prog" id="qprog"></span></div>
   <div id="qzWrap"></div>
 </div>
 </main>
@@ -227,6 +228,7 @@
 
 <script src="diagrams.js"></script>
 <script>
+document.querySelectorAll(".mode button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));document.getElementById(b.dataset.m).classList.add("on");});
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("nav button,.tab").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");document.getElementById(b.dataset.t).classList.add("on");
@@ -322,13 +324,13 @@ function build(shuf){
 function render(){
   const w=document.getElementById("fcWrap");
   const known=Object.values(st).filter(v=>v===1).length;
-  document.getElementById("prog").textContent=`외운 카드 ${known} / ${CARDS.length}`;
+  document.getElementById("prog").textContent=`외운 문제 ${known} / ${CARDS.length}`;
   if(pos>=deck.length){
     w.innerHTML=`<div class="done"><h2>한 바퀴 끝 🎉</h2><p>${deck.length? "'모르는 것만'으로 다시 돌려보세요.":"이 범위의 카드를 모두 외웠어요."}</p><button class="b-ok" style="padding:11px 24px;border:0;border-radius:14px;color:#fff;font-weight:700;cursor:pointer;font-family:inherit" onclick="build(true)">다시 하기</button></div>`;return;
   }
   const i=deck[pos],c=CARDS[i];
   const mark=st[i]===1?" · ✔ 외움":st[i]===0?" · ✖ 몰랐음":"";
-  w.innerHTML=`<div class="fc" id="fc"><div class="tag">${c[0]} · ${pos+1}/${deck.length}${mark}</div><div class="q">${c[1]}</div><div class="a">${c[2]}${dgHTML(i)}</div><div class="hint">클릭해서 정답 보기</div></div>
+  w.innerHTML=`<div class="fc" id="fc"><div class="tag">${c[0]} · ${pos+1}/${deck.length}${mark}</div><div class="q">${c[1]}</div><div class="a">${c[2]}${dgHTML(i)}</div><div class="hint">답을 떠올린 뒤 눌러서 확인</div></div>
   <div class="btns"><button class="b-no" onclick="mark(0)">몰라요 ←</button><button class="b-skip" onclick="pos++;render()">건너뛰기</button><button class="b-ok" onclick="mark(1)">알아요 →</button></div>`;
   document.getElementById("fc").onclick=e=>e.currentTarget.classList.toggle("flip");
 }
@@ -336,7 +338,7 @@ function mark(v){st[deck[pos]]=v;localStorage.setItem(KEY,JSON.stringify(st));po
 sel.onchange=()=>build(false);
 document.getElementById("shuffle").onclick=()=>build(true);
 document.getElementById("onlyNo").onclick=e=>{onlyNo=!onlyNo;e.target.classList.toggle("act",onlyNo);build(true);};
-document.getElementById("reset").onclick=()=>{if(confirm("암기 기록을 초기화할까요?")){st={};localStorage.removeItem(KEY);build(false);}};
+document.getElementById("reset").onclick=()=>{if(confirm("퀴즈 기록을 초기화할까요?")){st={};localStorage.removeItem(KEY);build(false);}};
 document.addEventListener("keydown",e=>{
   if(!document.getElementById("cards").classList.contains("on")||pos>=deck.length)return;
   if(e.code==="Space"){e.preventDefault();document.getElementById("fc").classList.toggle("flip");}
@@ -363,7 +365,7 @@ function newQuiz(){
 function renderQ(){
   const w=document.getElementById("qzWrap");
   document.getElementById("qprog").textContent=qs.length?`${Math.min(qi+1,qs.length)} / ${qs.length} · 점수 ${score}`:"";
-  if(qi>=qs.length){w.innerHTML=`<div class="done"><h2>${score} / ${qs.length}점</h2><p>${score>=9?"완벽해요!":score>=7?"거의 다 왔어요.":"틀린 부분은 암기 카드로 복습하세요."}</p></div>`;return;}
+  if(qi>=qs.length){w.innerHTML=`<div class="done"><h2>${score} / ${qs.length}점</h2><p>${score>=9?"완벽해요!":score>=7?"거의 다 왔어요.":"틀린 부분은 주관식에서 '모르는 것만'으로 복습하세요."}</p></div>`;return;}
   const q=qs[qi],c=CARDS[q.i];
   w.innerHTML=`<div class="qz"><div class="tag">${c[0]}</div><div class="q">${c[1]}</div>${q.opts.map(o=>`<button class="opt" data-o="${o}">${CARDS[o][2].replace(/\n/g," ")}</button>`).join("")}<div class="exp" id="exp"></div></div>`;
   w.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
@@ -371,7 +373,7 @@ function renderQ(){
     const ok=+b.dataset.o===q.i;
     w.querySelectorAll(".opt").forEach(x=>{if(+x.dataset.o===q.i)x.classList.add("right");});
     if(!ok){b.classList.add("wrong");st[q.i]=0;localStorage.setItem(KEY,JSON.stringify(st));}else score++;
-    document.getElementById("exp").innerHTML=(ok?"✔ 정답":"✖ 오답 — 암기 카드에 '몰랐음'으로 표시했어요")+` <button class="opt" style="display:inline;width:auto;margin-left:10px" onclick="qi++;renderQ()">다음 →</button>`+dgHTML(q.i);
+    document.getElementById("exp").innerHTML=(ok?"✔ 정답":"✖ 오답 — 주관식에 '몰랐음'으로 표시했어요")+` <button class="opt" style="display:inline;width:auto;margin-left:10px" onclick="qi++;renderQ()">다음 →</button>`+dgHTML(q.i);
   });
 }
 document.getElementById("newQuiz").onclick=newQuiz;
