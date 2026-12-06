@@ -68,7 +68,20 @@ section.note{scroll-margin-top:70px}
 
 /* 도식 */
 .dsvg{width:100%;max-width:640px;height:auto;display:block;margin:10px auto 4px}
-.dgbox{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px 10px;margin:10px 0}
+.dgbox{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px 10px;margin:10px 0;cursor:zoom-in;position:relative}
+.dgbox::after{content:"🔍 눌러서 크게 보기";display:block;text-align:right;font-size:12px;color:#9aa;margin:-2px 2px 4px}
+@media (max-width:700px){
+  /* 휴대폰: 그림을 실제 크기에 가깝게 두고 옆으로 밀어 보기 */
+  .dgbox{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 6px}
+  .dgbox .dsvg{width:600px;max-width:none}
+  .dgbox::after{content:"↔ 옆으로 밀어 보기 · 눌러서 크게 보기";position:sticky;left:0;text-align:left;font-size:12.5px}
+}
+#zoomov{position:fixed;inset:0;z-index:999;background:rgba(20,40,32,.92);display:none;flex-direction:column}
+#zoomov.on{display:flex}
+#zoomov button{align-self:flex-end;margin:12px 14px 8px;font:inherit;font-size:16px;font-weight:700;padding:8px 18px;border:0;border-radius:30px;background:#fff;color:var(--main);cursor:pointer}
+#zoomov .zin{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 12px 24px;touch-action:pan-x pan-y pinch-zoom}
+#zoomov .dsvg{background:#fff;border-radius:14px;padding:8px;width:max(96vw,820px);max-width:none;margin:0 0 14px}
+@media (orientation:landscape){#zoomov .dsvg{width:max(96vw,820px)}}
 
 /* 암기 카드 */
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
