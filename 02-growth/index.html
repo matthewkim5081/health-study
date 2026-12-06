@@ -334,10 +334,11 @@ let qs=[],qi=0,score=0;
 function newQuiz(){
   const idx=CARDS.map((c,i)=>i).sort(()=>Math.random()-.5).slice(0,10);
   qs=idx.map(i=>{
-    const pool=CARDS.map((c,j)=>j).filter(j=>j!==i&&CARDS[j][2]!==CARDS[i][2]);
-    const same=pool.filter(j=>CARDS[j][0]===CARDS[i][0]).sort(()=>Math.random()-.5);
-    const other=pool.filter(j=>CARDS[j][0]!==CARDS[i][0]).sort(()=>Math.random()-.5);
-    const wrong=[...same,...other].slice(0,3);
+    // 오답 보기: 같은 그림(=같은 사실)을 다루는 카드의 답은 제외, 정답과 같은 종류(숫자·시기 / 말)를 우선
+    const kind=t=>/\d\s*(개월|세|년|살)|학년|무렵/.test(t)?"time":/\d\s*(cm|g|ng|%|명|가지|배)/.test(t)?"num":"txt",k=kind(CARDS[i][2]);
+    const pool=CARDS.map((c,j)=>j).filter(j=>j!==i&&CARDS[j][2]!==CARDS[i][2]&&DG[j]!==DG[i]);
+    const rank=j=>(kind(CARDS[j][2])===k?0:2)+(CARDS[j][0]===CARDS[i][0]?0:1);
+    const wrong=pool.sort(()=>Math.random()-.5).sort((a,b)=>rank(a)-rank(b)).slice(0,3);
     const opts=[i,...wrong].sort(()=>Math.random()-.5);
     return {i,opts};
   });
