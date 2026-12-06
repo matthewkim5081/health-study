@@ -9,7 +9,7 @@
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
   document.addEventListener("click",e=>{
     const box=e.target.closest&&e.target.closest(".dgbox");
-    if(!box||ov.contains(box))return;
+    if(!box||ov.contains(box)||!box.querySelector("svg.dsvg"))return;
     e.stopPropagation();e.preventDefault();
     const zin=ov.querySelector(".zin");zin.innerHTML="";
     box.querySelectorAll("svg.dsvg").forEach(s=>zin.appendChild(s.cloneNode(true)));
