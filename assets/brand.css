@@ -45,6 +45,24 @@ th{background:var(--main-l);color:var(--main)}
 td:first-child{font-weight:700;color:var(--accent)}
 .chk{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--main);background:var(--main-l);border-left:3px solid var(--main);padding:3px 10px;border-radius:0 8px 8px 0}
 .chk::before{content:"✔ "}
+/* 흐름 따라 읽기 */
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:16px}
+.flow .ft{width:100%;font-weight:800;color:var(--main);font-size:14px;margin-bottom:2px}
+.flow a{background:var(--main-l);color:var(--main);border-radius:30px;padding:3px 11px;font-size:13px;text-decoration:none;font-weight:700}
+.flow i{color:#bbb;font-style:normal}
+section.note{scroll-margin-top:70px}
+.story{font-size:16px;line-height:1.85;color:#333;background:var(--bg);border-radius:14px;padding:13px 16px;margin:8px 0 12px}
+.story b{color:var(--main)}
+.explain{background:#fffaf0;border:2px dashed #e0b44a;border-radius:14px;padding:13px 16px;margin:10px 0}
+.explain h3{margin:0 0 6px;font-size:16px;color:#a5761a}
+.explain dl{margin:0}.explain dt{font-weight:800;margin-top:8px;color:var(--ink)}.explain dd{margin:2px 0 0}
+.mem{margin-top:14px;background:#fff6cf;border-radius:14px;padding:11px 15px;font-weight:700;color:#5a4500;line-height:1.6}
+.mem::before{content:"🔑 한 줄로 기억 · ";color:var(--accent)}
+.self{margin-top:10px}.self .st{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:2px}
+.self details{border:2px solid var(--line);border-radius:14px;padding:9px 13px;margin:6px 0;background:#fff;cursor:pointer}
+.self summary{font-weight:700}.self summary::marker{color:var(--main)}
+.self details[open]{border-color:var(--main)}
+.self details p{margin:6px 0 0;color:var(--accent);font-weight:700;white-space:pre-line}
 .warn{background:#fdf3ee;border-color:#f0cbbd}
 .warn h2{color:var(--accent)}
 

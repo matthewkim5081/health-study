@@ -8,8 +8,8 @@ ghaxis:_svg(690,300,
   +_a(352,137,410,137)
   +_box(414,100,140,74,"IGF-1\n+ 결합 단백질",DC.ly,"#d9b44a",{fs:14,b:1})
   +_a(554,137,600,137,DC.g)
-  +`<g fill="#f3efe6" stroke="#8a7f6a" stroke-width="2.5"><circle cx="626" cy="100" r="16"/><circle cx="646" cy="100" r="12"/><rect x="618" y="104" width="22" height="80"/><circle cx="626" cy="190" r="16"/></g>`
-  +_t(630,212,"성장판",{fs:13,c:DC.g,b:1})
+  +_bone(632,86,0.66,"g1")
+  +_t(632,218,"성장판",{fs:13,c:"#d0702f",b:1})
   +_a(484,174,484,232,DC.r)+_box(330,236,330,52,"(강의) 단백질 부족 → IGF-1 혼자 떠돎\n→ 다른 세포 과잉 자극",DC.lr,DC.r,{fs:13,c:DC.r})
   +_t(150,250,"키 크는 길:",{fs:15,b:1})+_t(150,274,"뇌 → 간 → 성장판",{fs:15,b:1,c:DC.g})),
 
@@ -19,9 +19,25 @@ ghaxisSimple:_svg(690,230,
   +_a(170,137,238,137)+_t(204,124,"혈액",{fs:12,c:"#666"})
   +_box(242,112,110,50,"간",DC.w,"#999",{b:1})+_a(352,137,410,137)
   +_box(414,100,140,74,"IGF-1\n(성장 신호)",DC.ly,"#d9b44a",{fs:14,b:1})+_a(554,137,600,137,DC.g)
-  +`<g fill="#f3efe6" stroke="#8a7f6a" stroke-width="2.5"><circle cx="626" cy="100" r="16"/><circle cx="646" cy="100" r="12"/><rect x="618" y="104" width="22" height="80"/><circle cx="626" cy="190" r="16"/></g>`
-  +_t(630,212,"성장판",{fs:13,c:DC.g,b:1})+_t(330,212,"키 크는 길: 뇌 → 간 → 성장판",{fs:16,b:1,c:DC.g})),
+  +_bone(632,86,0.66,"g2")
+  +_t(632,218,"성장판",{fs:13,c:"#d0702f",b:1})+_t(330,212,"키 크는 길: 뇌 → 간 → 성장판",{fs:16,b:1,c:DC.g})),
 
+growthplate:_svg(660,310,
+  _bone(110,34,1.3,"gp")
+  +_t(66,85,"성장판\n(연골)",{fs:13,c:"#d0702f",b:1,a:"end"})+_t(66,216,"성장판",{fs:13,c:"#d0702f",b:1,a:"end"})
+  +_t(110,296,"사춘기가 끝나면 닫혀요",{fs:12,c:"#888"})
+  +`<path d="M146,80 L330,22 M146,90 L330,282" stroke="#bbb" stroke-dasharray="5 4" fill="none"/>`
+  +`<rect x="330" y="22" width="316" height="260" rx="14" fill="#fff" stroke="#d0702f" stroke-width="2"/>`
+  +_t(488,44,"성장판을 확대하면",{b:1,fs:15,c:"#d0702f"})
+  +[...Array(16)].map((_,i)=>`<circle cx="${356+(i%8)*13}" cy="${78+Math.floor(i/8)*16}" r="5.5" fill="#fbe3dc" stroke="#c0533a" stroke-width="1.5"/>`).join("")
+  +[...Array(20)].map((_,i)=>`<ellipse cx="${360+(i%5)*20}" cy="${132+Math.floor(i/5)*11}" rx="8.5" ry="4.5" fill="#fde8d6" stroke="#c88a6a" stroke-width="1.3"/>`).join("")
+  +`<rect x="348" y="186" width="104" height="48" rx="6" fill="#ecdcbb" stroke="#8a7f6a" stroke-width="1.5"/>`
+  +[[365,198],[392,214],[420,200],[438,222],[372,224],[408,226]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#f7f0e1"/>`).join("")
+  +`<path d="M346,113 H630 M346,177 H630" stroke="#e8dfcc" stroke-dasharray="4 4"/>`
+  +_t(468,86,"① IGF-1 신호로\n연골세포가 분열",{fs:13,a:"start"})
+  +_t(468,148,"② 세포가 커지며\n줄지어 쌓이고",{fs:13,a:"start"})
+  +_t(468,210,"③ 단단한 뼈로\n바뀌어요",{fs:13,a:"start"})
+  +_t(488,262,"→ 뼈 끝이 계속 길어짐 = 키가 큼",{fs:14,b:1,c:DC.g})),
 feedback:_svg(640,330,
   [[100,"성장호르몬 결핍증 · 터너 증후군\n특발성 저신장",0.35,DC.r],[420,"정상 아이",0.92,DC.g]].map(([x,t,lv,c])=>{const top=44,h=130,fill=top+h*(1-lv);
     return `<path d="M${x},${top} L${x},${top+h} Q${x},${top+h+12} ${x+12},${top+h+12} L${x+108},${top+h+12} Q${x+120},${top+h+12} ${x+120},${top+h} L${x+120},${top}" fill="none" stroke="#666" stroke-width="3"/>`

@@ -6,6 +6,9 @@ function _t(x,y,t,o={}){const fs=o.fs||15,lines=String(t).split("\n"),y0=y-(line
 function _box(x,y,w,h,t,fill,stroke,o={}){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${fill||DC.w}" stroke="${stroke||"#bbb"}" stroke-width="${o.sw||1.5}" ${o.dash?'stroke-dasharray="5 4"':""}/>`+_t(x+w/2,y+h/2,t,o);}
 function _a(x1,y1,x2,y2,c){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||"#555"}" stroke-width="2" marker-end="url(#ah)"/>`;}
 
+function _bone(cx,y,s,id){const P="M-10,58C-10,44-27,40-27,24C-27,10-14,4-6,10C-2,13,2,13,6,10C14,4,27,10,27,24C27,40,10,44,10,58L10,122C10,136,27,140,27,156C27,170,14,176,6,170C2,167-2,167-6,170C-14,176-27,170-27,156C-27,140-10,136-10,122Z";
+  return `<g transform="translate(${cx},${y}) scale(${s})"><defs><clipPath id="bc${id}"><path d="${P}"/></clipPath></defs><path d="${P}" fill="#f7f0e1"/><g clip-path="url(#bc${id})"><rect x="-30" y="-2" width="60" height="38" fill="#ecdcbb"/><rect x="-30" y="144" width="60" height="38" fill="#ecdcbb"/><rect x="-30" y="35" width="60" height="6" fill="#f08a4b"/><rect x="-30" y="139" width="60" height="6" fill="#f08a4b"/><line x1="0" y1="52" x2="0" y2="128" stroke="#e8d9bb" stroke-width="7" stroke-linecap="round"/></g><path d="${P}" fill="none" stroke="#8a7f6a" stroke-width="${(2.2/s).toFixed(2)}"/></g>`;}
+
 const DIAGRAMS={
 dev5:_svg(600,270,
   ["신체","사회·심리","도덕","인지","성(性)"].map((n,i)=>{const x=22+i*114;
@@ -20,7 +23,7 @@ spine:_svg(600,310,
   +[[140,"목까지 → 목을 가눔",DC.k],[200,"가슴 뒤 → 손을 움직임",DC.k],[262,"항문까지 → 손끝 사용 · 대소변",DC.r]].map(([y,t,c])=>
     `<circle cx="120" cy="${y}" r="8" fill="${c===DC.r?DC.r:"#fff"}" stroke="${c===DC.r?DC.r:DC.b}" stroke-width="2.5"/>`+_t(142,y,t,{a:"start",c,b:c===DC.r}))
   +_t(142,288,"= 18~24개월 (만 2세) 수초화 완성",{a:"start",fs:13,c:DC.r})
-  +_box(400,40,185,130,"✔ 자율성 발달\n'내가! 내가!'\n✔ 대천문 닫힘\n✔ 뇌 급성장은\n2세까지",DC.ly,"#d9b44a",{fs:14})),
+  +_box(395,22,195,180,"✔ 자율성 발달\n'내가! 내가!'\n✔ 대천문 닫힘\n✔ 뇌 급성장은\n2세까지",DC.ly,"#d9b44a",{fs:14})+_t(492,46,"18~24개월 무렵",{b:1,fs:15,c:DC.r})),
 
 erikson:_svg(600,240,
   [["18개월~3세","자율성","수치감"],["3~6세","주도성","죄책감"],["학령기 (초등)","근면감","열등감"]].map(([age,p,n],i)=>{const y=20+i*72;
