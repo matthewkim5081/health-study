@@ -210,3 +210,28 @@ body.orange .hero::before{background:#c46a33}
 body.orange .series{color:#f6d9c6}
 body.orange .hero .lead{color:#f8e3d6}
 .sc.orange .badge{background:#b4561f}.sc .ctag{margin-left:8px;font-size:13px;font-weight:800;color:var(--main)}.sc.navy .ctag{color:#27466e}.sc.orange .ctag{color:#b4561f}
+/* 홈: 처음이라면 · 주제 버튼 · NEW · 만드는 사람/인스타 (2026-12-08) */
+.start{margin:6px 0 8px}
+.start h3,.maker h3{font-size:17px;color:var(--ink);margin:18px 4px 10px;letter-spacing:-.3px}
+.start-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.st{display:block;text-decoration:none;background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 4px 0 var(--deco)}
+.st .q{font-size:16px;font-weight:800;color:var(--ink);line-height:1.45}
+.st .q .e{font-size:22px;display:block;margin-bottom:6px}
+.st .to{display:inline-block;margin-top:8px;font-size:14px;font-weight:800;color:var(--main)}
+.st.navy .to{color:#27466e}.st.orange .to{color:#b4561f}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 2px 14px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:15px;font-weight:800;color:var(--sub);cursor:pointer}
+.chip.on{background:var(--main);border-color:var(--main);color:#fff}
+.chip[data-c="어른 건강"].on{background:#27466e;border-color:#27466e}
+.chip[data-c="생활 건강"].on{background:#b4561f;border-color:#b4561f}
+.sc .new{margin-left:6px;font-size:12px;font-weight:900;color:#fff;background:#e0533d;border-radius:6px;padding:2px 6px;vertical-align:1px}
+.maker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 6px}
+.box{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 20px}
+.box p{margin:0 0 8px;color:var(--ink);font-size:15px;line-height:1.65}
+.box a.btn{display:inline-block;margin-top:4px;font-weight:800;color:var(--main);text-decoration:none}
+.box.ig{background:var(--main-l,#e8f2ee)}
+@media(max-width:640px){.start-grid,.maker{grid-template-columns:1fr}.start-grid{gap:8px}
+.st{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.st .q{display:flex;align-items:center;gap:10px;font-size:15px}.st .q .e{display:inline;margin:0;font-size:20px}
+.st .to{margin:0;font-size:13px;white-space:nowrap}
+.chips{gap:6px;flex-wrap:nowrap}.chip{padding:7px 11px;font-size:14px;white-space:nowrap}}
