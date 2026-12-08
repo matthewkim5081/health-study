@@ -273,3 +273,8 @@ details.more[open]>summary::before{content:"▾ "}
 .big .nums .tile{display:grid;grid-template-columns:90px 1fr auto;align-items:center;text-align:left;padding:9px 14px;gap:8px}
 .big .nums .tile b{font-size:14px;margin:0;color:var(--ink)}.big .nums .tile .v{font-size:18px;margin:0}.big .nums .tile small{margin:0}}
 @media(max-width:400px){details.more th,details.more td{padding:7px 6px;font-size:13px}}
+/* 6편 피부 그림 범례 */
+.sklg{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:6px 4px 8px;font-size:13.5px;line-height:1.35;color:var(--ink)}
+.sklg span{display:block;padding-left:20px;position:relative}.sklg i{position:absolute;left:0;top:3px;width:13px;height:13px;border-radius:4px}
+.sklg b{margin-right:5px}
+@media(max-width:640px){.sklg{grid-template-columns:1fr}}
