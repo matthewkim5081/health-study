@@ -43,7 +43,7 @@ refinery: H("석유를 정제하면")
   +N("환경호르몬 = 석유에서 온 물질","band r"),
 
 banana: G(B("g","A","진짜 바나나\n+ 우유"),B("r","B","우유 + 색소\n+ 방부제\n+ 액상과당"))
-  +N("아이들은 모두 B를 고른다\n→ B = 석유로 만든 맛","r"),
+  +N("아이들은 모두 B를 고른다\n→ B = 첨가물로 만든 맛","r"),
 
 cistrans: G(
   `<div class="mcol">${B("g","시스형 (천연)")}<svg viewBox="0 0 120 92" class="mmol"><text x="30" y="16" fill="#2f6f5e">H</text><text x="90" y="16" fill="#2f6f5e">H</text><line x1="30" y1="22" x2="30" y2="38"/><line x1="90" y1="22" x2="90" y2="38"/><text x="30" y="56">C</text><text x="90" y="56">C</text><line x1="42" y1="46" x2="78" y2="46"/><line x1="42" y1="54" x2="78" y2="54"/></svg>${N("H가 같은 방향","s")}</div>`,
