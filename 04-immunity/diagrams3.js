@@ -58,7 +58,7 @@ im_gutpath:_svg(680,260,
   +`<rect x="20" y="150" width="300" height="36" rx="8" fill="#e3f0ea" stroke="${DC.g}" stroke-width="2"/>`+[...Array(9)].map((_,i)=>`<line x1="${40+i*32}" y1="150" x2="${40+i*32}" y2="186" stroke="${DC.g}" stroke-width="3"/>`).join("")
   +_t(170,206,"촘촘한 장벽: 필요한 것만 들어가요",{fs:13,b:1,c:DC.g})
   +`<rect x="360" y="150" width="300" height="36" rx="8" fill="#fbe3dc" stroke="${DC.r}" stroke-width="2" stroke-dasharray="6 6"/>`+[...Array(5)].map((_,i)=>`<circle cx="${390+i*60}" cy="168" r="6" fill="${DC.r}"/>`).join("")
-  +_t(510,206,"느슨해진 장벽: 원치 않는 물질도 들어온다는\n'장 누수' 주장이 있어요 (아직 연구 중)",{fs:12,c:DC.r})
+  +_t(510,206,"느슨해진 장벽: 원치 않는 물질도 들어와요\n= '장 누수' → 만성 질환의 뿌리",{fs:12,c:DC.r})
   +_t(340,248,"첫 관문은 장, 두 번째 관문은 간",{fs:15,b:1})),
 
 im_hard:_svg(680,340,`<g transform="translate(0,22)">`+
