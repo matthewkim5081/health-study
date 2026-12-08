@@ -209,4 +209,4 @@ body.orange{--main:#b4561f;--main-d:#8f4316;--main-l:#fbe9dd;--deco:#f6dfcf}
 body.orange .hero::before{background:#c46a33}
 body.orange .series{color:#f6d9c6}
 body.orange .hero .lead{color:#f8e3d6}
-.sc.orange .badge{background:#b4561f}
+.sc.orange .badge{background:#b4561f}.sc .ctag{margin-left:8px;font-size:13px;font-weight:800;color:var(--main)}.sc.navy .ctag{color:#27466e}.sc.orange .ctag{color:#b4561f}
