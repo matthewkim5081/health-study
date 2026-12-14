@@ -1,3 +1,8 @@
+// 홈의 '13편 3장 →' 같은 바로가기로 들어오면 그 장의 '자세히 읽기'를 펼쳐요.
+(function(){
+  function open(){ var s = location.hash && document.getElementById(location.hash.slice(1)); var d = s && s.querySelector("details.more"); if (d) d.open = true; }
+  open(); window.addEventListener("hashchange", open);
+})();
 // 각 편 끝의 '가족에게 보내기' · '링크 복사' 버튼. 방문자 정보는 어디에도 보내지 않아요.
 (function(){
   var box = document.querySelector(".endbox .sh");
