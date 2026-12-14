@@ -176,7 +176,7 @@ im_joint: B("y","① 감염","세균이 관절에 들어감 → 열·심한 통�
   +B("r","③ 자가면역 (류마티스)","면역이 관절막(활막)을 공격\n여러 관절이 붓고 아침에 뻣뻣함"),
 
 im_collagen: `<div class="meq">${B("y","비타민C")}<i>+</i>${B("g","단백질","(아미노산)")}<i>=</i>${B("r","콜라겐","탄력 섬유")}</div>`
-  +`<div class="mchips"><span>피부</span><span>점막</span><span>혈관벽</span><span>연골</span><span>힘줄·인대</span><span>폐포</span></div>`
+  +`<div class="mchips"><span>피부</span><span>점막</span><span>혈관벽</span><span>연골</span><span>힘줄·인대</span><span>잇몸</span><span>장벽</span><span>폐포</span><span>뼈 속 철근</span></div>`
   +N("먹은 콜라겐도 소화되면 아미노산이 돼요","s"),
 
 im_juice: H("주스 한 병을 나눠 보면")
