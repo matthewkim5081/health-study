@@ -32,7 +32,8 @@
   <h1>부모님은 이 신호를 알고 계실까요?</h1>
   <p class="lead">카드 7장 모아보기</p>
 </header>
-<p class="save">📌 이미지를 길게 누르면 휴대폰에 저장할 수 있어요</p>
+<div class="wrap" style="padding-bottom:0"><button class="btn" id="saveall" type="button" style="width:100%;border:0;font-size:17px;cursor:pointer">📥 카드 7장 한 번에 저장하기</button>
+<p class="save" id="savemsg">휴대폰에서는 공유 창이 뜨면 '이미지 저장'을 눌러 주세요</p></div>
 <div class="cards">
   <img src="1.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 1/7" loading="eager">
   <img src="2.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 2/7" loading="lazy">
@@ -48,5 +49,36 @@
 <a class="btn sub" href="https://www.instagram.com/matthew_healthstudy/">📷 인스타에서 새 카드 받아보기 @matthew_healthstudy</a>
 <p class="save">공부한 내용을 정리했어요. 진단·치료는 전문의와 상담하세요.</p>
 </div>
+<script>
+// 카드 전체 저장: 휴대폰 = 공유 창(Web Share, '이미지 저장'), 그 외 = 한 장씩 내려받기. 미리 받아 두어 버튼 누르면 바로 열리게.
+(function(){
+  var N=7, ID="s13-sp1", files=null, btn=document.getElementById("saveall"), msg=document.getElementById("savemsg");
+  function load(){
+    return Promise.all(Array.from({length:N},function(_,i){
+      return fetch((i+1)+".jpg").then(function(r){return r.blob();}).then(function(b){
+        return new File([b], "매튜건강노트_"+ID+"_"+(i+1)+".jpg", {type:"image/jpeg"});
+      });
+    })).then(function(f){files=f;return f;});
+  }
+  var ready=load().catch(function(){});
+  function download(fs){
+    fs.forEach(function(f,i){
+      setTimeout(function(){
+        var a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name;
+        document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
+      }, i*400);
+    });
+    msg.textContent="카드 "+N+"장을 내려받고 있어요. 여러 파일 다운로드를 물어보면 '허용'을 눌러 주세요.";
+  }
+  btn.addEventListener("click",function(){
+    function go(fs){
+      if(navigator.canShare && navigator.canShare({files:fs})){
+        navigator.share({files:fs, title:document.title}).catch(function(e){ if(e && e.name!=="AbortError") download(fs); });
+      } else download(fs);
+    }
+    if(files) go(files); else { msg.textContent="카드를 불러오는 중이에요…"; ready.then(function(){ if(files) go(files); }); }
+  });
+})();
+</script>
 </body>
 </html>
