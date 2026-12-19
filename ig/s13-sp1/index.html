@@ -18,6 +18,7 @@
 <style>
 .cards{max-width:560px;margin:18px auto;padding:0 14px}
 .cards img{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 14px;box-shadow:0 2px 10px rgba(0,0,0,.08);background:#fff}
+.hint{max-width:532px;width:calc(100% - 28px);box-sizing:border-box;margin:16px auto 0;padding:10px 14px;text-align:center;font-size:17px;font-weight:700;color:var(--main);background:var(--main-l);border-radius:14px}
 .save{max-width:560px;margin:0 auto;padding:0 14px;color:var(--sub);font-size:14px;text-align:center}
 .wrap{max-width:560px;margin:0 auto;padding:6px 14px 30px}
 .tip{margin:10px 0 0;background:var(--main-l);border-radius:10px;padding:8px 12px;font-size:15px}
@@ -32,83 +33,16 @@
   <h1>부모님은 이 신호를 알고 계실까요?</h1>
   <p class="lead">카드 7장 모아보기</p>
 </header>
-<div class="wrap" style="padding-bottom:0"><button class="btn" id="saveall" type="button" style="width:100%;border:0;font-size:17px;cursor:pointer">📥 카드 7장 한 번에 저장하기</button>
-<p class="save" id="savemsg">휴대폰: 공유 창에서 '이미지 저장' · PC: zip 파일 하나로 받아져요</p></div>
+<p class="hint">👇 이미지를 <b>꾹 눌러</b> 전체 이미지를 저장하시고 공유해 보세요</p>
 <div class="cards">
-  <img src="1.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 1/7" loading="eager">
-  <img src="2.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 2/7" loading="lazy">
-  <img src="3.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 3/7" loading="lazy">
-  <img src="4.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 4/7" loading="lazy">
-  <img src="5.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 5/7" loading="lazy">
-  <img src="6.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 6/7" loading="lazy">
-  <img src="7.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 7/7" loading="lazy">
+  <img src="all.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 7장 전체">
 </div>
 <div class="wrap">
 <section class="note"><h2>✔ 한눈에 보기</h2><ul><li>뇌졸중: 갑자기 얼굴 한쪽 처짐 · 한쪽 팔다리 힘 빠짐 · 말이 어눌함 · 한쪽이 안 보임</li><li>심근경색: 갑자기 가슴이 짓누르듯 아픔 · 턱·목·등 통증 · 숨참 · 팔·어깨 통증</li><li>하나라도 갑자기 나타나면 바로 119</li><li>직접 운전하지 않기, 자녀 올 때까지 기다리지 않기</li></ul><p class="tip">💡 갑자기 처음 겪는 심한 두통이나 어지럼도 뇌졸중 신호예요.<br>밤이나 주말이라고 기다리지 마세요! (질병관리청 안내)</p></section>
 <a class="btn" href="/13-vessels/">📖 13편 전체 노트 더 보기</a>
+<p class="save">🔖 인스타 게시물에서 저장 버튼을 눌러 두면 언제든 다시 볼 수 있어요</p>
 <a class="btn sub" href="https://www.instagram.com/matthew_healthstudy/">📷 인스타에서 새 카드 받아보기 @matthew_healthstudy</a>
 <p class="save">공부한 내용을 정리했어요. 진단·치료는 전문의와 상담하세요.</p>
 </div>
-<script>
-// 카드 전체 저장: 휴대폰 = 공유 창(Web Share, '이미지 저장'), 그 외 = 한 장씩 내려받기. 미리 받아 두어 버튼 누르면 바로 열리게.
-(function(){
-  var N=7, ID="s13-sp1", files=null, btn=document.getElementById("saveall"), msg=document.getElementById("savemsg");
-  function load(){
-    return Promise.all(Array.from({length:N},function(_,i){
-      return fetch((i+1)+".jpg").then(function(r){return r.blob();}).then(function(b){
-        return new File([b], "매튜건강노트_"+ID+"_"+(i+1)+".jpg", {type:"image/jpeg"});
-      });
-    })).then(function(f){files=f;return f;});
-  }
-  var ready=load().catch(function(){});
-  // PC: 카드 전부를 zip 파일 하나로 (압축 없이 묶기만, 라이브러리 없이)
-  var T=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
-  function crc(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=T[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
-  function zip(items){
-    var parts=[],cen=[],off=0,enc=new TextEncoder();
-    items.forEach(function(it){
-      var nm=enc.encode(it.name),d=it.data,cr=crc(d),h=new DataView(new ArrayBuffer(30));
-      h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
-      h.setUint32(14,cr,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
-      parts.push(h.buffer,nm,d);
-      var c=new DataView(new ArrayBuffer(46));
-      c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
-      c.setUint32(16,cr,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
-      cen.push(c.buffer,nm);off+=30+nm.length+d.length;
-    });
-    var size=cen.reduce(function(s,b){return s+(b.byteLength||b.length);},0),e=new DataView(new ArrayBuffer(22));
-    e.setUint32(0,0x06054b50,true);e.setUint16(8,items.length,true);e.setUint16(10,items.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
-    return new Blob(parts.concat(cen,[e.buffer]),{type:"application/zip"});
-  }
-  function download(fs){
-    Promise.all(fs.map(function(f){return f.arrayBuffer().then(function(b){return {name:f.name,data:new Uint8Array(b)};});})).then(function(items){
-      var a=document.createElement("a"); a.href=URL.createObjectURL(zip(items)); a.download="매튜건강노트_"+ID+"_카드"+N+"장.zip";
-      document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
-      msg.textContent="카드 "+N+"장을 zip 파일 하나로 내려받았어요. 압축을 풀면 이미지가 들어 있어요.";
-    });
-  }
-  var ua=navigator.userAgent, mobile=/Android|iPhone|iPad|iPod/i.test(ua)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
-  var inapp=/Instagram|FBAN|FBAV|FB_IAB|KAKAOTALK|NAVER|Line\/|DaumApps|everytimeApp/i.test(ua);
-  if(inapp){  // 인스타·카톡 등 앱 안 브라우저는 저장/공유를 막음 → 일반 브라우저로 열기
-    var android=/Android/i.test(ua);
-    btn.textContent=android?"📥 크롬에서 열어 카드 "+N+"장 한 번에 저장":"📥 카드 "+N+"장 한 번에 저장하기";
-    msg.innerHTML=android?"앱 안에서는 저장이 막혀 있어서 크롬으로 열어 드려요. 크롬에서 버튼을 한 번 더 눌러 주세요."
-      :"앱 안에서는 한 번에 저장이 안 돼요. 오른쪽 위 <b>⋯</b> → <b>'외부 브라우저에서 열기'</b>(Safari) 후 버튼을 눌러 주세요. 한 장씩은 이미지를 길게 눌러 저장할 수 있어요.";
-    btn.addEventListener("click",function(){
-      if(android) location.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;end";
-      else msg.scrollIntoView({block:"center"});
-    });
-    return;
-  }
-  btn.addEventListener("click",function(){
-    function go(fs){
-      if(mobile && navigator.canShare && navigator.canShare({files:fs})){
-        navigator.share({files:fs, title:document.title}).catch(function(e){ if(e && e.name!=="AbortError") download(fs); });
-      } else download(fs);
-    }
-    if(files) go(files); else { msg.textContent="카드를 불러오는 중이에요…"; ready.then(function(){ if(files) go(files); }); }
-  });
-})();
-</script>
 </body>
 </html>
