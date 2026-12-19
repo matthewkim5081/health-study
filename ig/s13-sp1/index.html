@@ -33,7 +33,7 @@
   <p class="lead">카드 7장 모아보기</p>
 </header>
 <div class="wrap" style="padding-bottom:0"><button class="btn" id="saveall" type="button" style="width:100%;border:0;font-size:17px;cursor:pointer">📥 카드 7장 한 번에 저장하기</button>
-<p class="save" id="savemsg">휴대폰에서는 공유 창이 뜨면 '이미지 저장'을 눌러 주세요</p></div>
+<p class="save" id="savemsg">휴대폰: 공유 창에서 '이미지 저장' · PC: zip 파일 하나로 받아져요</p></div>
 <div class="cards">
   <img src="1.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 1/7" loading="eager">
   <img src="2.jpg" alt="부모님은 이 신호를 알고 계실까요? 카드 2/7" loading="lazy">
@@ -61,18 +61,48 @@
     })).then(function(f){files=f;return f;});
   }
   var ready=load().catch(function(){});
-  function download(fs){
-    fs.forEach(function(f,i){
-      setTimeout(function(){
-        var a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name;
-        document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
-      }, i*400);
+  // PC: 카드 전부를 zip 파일 하나로 (압축 없이 묶기만, 라이브러리 없이)
+  var T=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+  function crc(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=T[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+  function zip(items){
+    var parts=[],cen=[],off=0,enc=new TextEncoder();
+    items.forEach(function(it){
+      var nm=enc.encode(it.name),d=it.data,cr=crc(d),h=new DataView(new ArrayBuffer(30));
+      h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+      h.setUint32(14,cr,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+      parts.push(h.buffer,nm,d);
+      var c=new DataView(new ArrayBuffer(46));
+      c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+      c.setUint32(16,cr,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+      cen.push(c.buffer,nm);off+=30+nm.length+d.length;
     });
-    msg.textContent="카드 "+N+"장을 내려받고 있어요. 여러 파일 다운로드를 물어보면 '허용'을 눌러 주세요.";
+    var size=cen.reduce(function(s,b){return s+(b.byteLength||b.length);},0),e=new DataView(new ArrayBuffer(22));
+    e.setUint32(0,0x06054b50,true);e.setUint16(8,items.length,true);e.setUint16(10,items.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+    return new Blob(parts.concat(cen,[e.buffer]),{type:"application/zip"});
+  }
+  function download(fs){
+    Promise.all(fs.map(function(f){return f.arrayBuffer().then(function(b){return {name:f.name,data:new Uint8Array(b)};});})).then(function(items){
+      var a=document.createElement("a"); a.href=URL.createObjectURL(zip(items)); a.download="매튜건강노트_"+ID+"_카드"+N+"장.zip";
+      document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+      msg.textContent="카드 "+N+"장을 zip 파일 하나로 내려받았어요. 압축을 풀면 이미지가 들어 있어요.";
+    });
+  }
+  var ua=navigator.userAgent, mobile=/Android|iPhone|iPad|iPod/i.test(ua)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+  var inapp=/Instagram|FBAN|FBAV|FB_IAB|KAKAOTALK|NAVER|Line\/|DaumApps|everytimeApp/i.test(ua);
+  if(inapp){  // 인스타·카톡 등 앱 안 브라우저는 저장/공유를 막음 → 일반 브라우저로 열기
+    var android=/Android/i.test(ua);
+    btn.textContent=android?"📥 크롬에서 열어 카드 "+N+"장 한 번에 저장":"📥 카드 "+N+"장 한 번에 저장하기";
+    msg.innerHTML=android?"앱 안에서는 저장이 막혀 있어서 크롬으로 열어 드려요. 크롬에서 버튼을 한 번 더 눌러 주세요."
+      :"앱 안에서는 한 번에 저장이 안 돼요. 오른쪽 위 <b>⋯</b> → <b>'외부 브라우저에서 열기'</b>(Safari) 후 버튼을 눌러 주세요. 한 장씩은 이미지를 길게 눌러 저장할 수 있어요.";
+    btn.addEventListener("click",function(){
+      if(android) location.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;end";
+      else msg.scrollIntoView({block:"center"});
+    });
+    return;
   }
   btn.addEventListener("click",function(){
     function go(fs){
-      if(navigator.canShare && navigator.canShare({files:fs})){
+      if(mobile && navigator.canShare && navigator.canShare({files:fs})){
         navigator.share({files:fs, title:document.title}).catch(function(e){ if(e && e.name!=="AbortError") download(fs); });
       } else download(fs);
     }
