@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b0b14">
+<title>식판 슬롯</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="식판 슬롯">
+<meta name="description" content="식판을 돌려 음식을 뽑고, 단백질로 면역세포를 불러 세균을 막는 슬롯 디펜스. 골고루 담으면 보너스!">
+<link rel="canonical" href="https://healthstudynote.com/play/slot/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://healthstudynote.com/play/slot/"><meta property="og:site_name" content="매튜의 건강공부 노트">
+<meta property="og:image" content="https://healthstudynote.com/play/slot/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="식판 슬롯"><meta property="og:description" content="식판을 돌려라! 단백질은 면역세포로, 골고루 담으면 보너스. 15일 동안 세균을 막는 슬롯 디펜스">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--k:#1b0b14;--y:#ffe21a;--p:#ff6b3d;--c:#19d3f0;--g:#16c47a;--bg:#fff3d6;--r0:#ffe1e6;--r1:#dff1ff;--r2:#e2f7dc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#2b1838;overflow:hidden;font-family:Jua,"Apple SD Gothic Neo",sans-serif;color:var(--k);-webkit-user-select:none;user-select:none;touch-action:manipulation;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+#app{position:relative;max-width:480px;height:100%;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#hud{flex:none;display:flex;gap:6px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:var(--k);color:#fff;font-size:15px}
+.chip{background:#fff;color:var(--k);border-radius:20px;padding:2px 10px;border:2px solid #000;white-space:nowrap}
+#dayC{background:var(--y)}
+#hud .sp{flex:1}
+#hud button{background:#fff;color:var(--k);border:2px solid #000;border-radius:10px;width:34px;height:30px;font-size:16px;line-height:1}
+#field{display:block;width:100%;flex:none;border-bottom:4px solid var(--k)}
+#low{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:repeating-conic-gradient(from 0deg at 50% 50%,#ffe9b8 0 10deg,#fff3d6 10deg 20deg)}
+#tray{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;background:#b9c6cc;border:4px solid var(--k);border-radius:18px;padding:7px;box-shadow:0 5px 0 var(--k);flex:none}
+.cell{position:relative;border:3px solid var(--k);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:transform .12s}
+.cell.r0{background:var(--r0)}.cell.r1{background:var(--r1)}.cell.r2{background:var(--r2)}
+.cell .e{font-size:calc(var(--cs) * .42);line-height:1.05;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
+.cell .l{font-size:calc(var(--cs) * .13);margin-top:1px;white-space:nowrap}
+.cell.spin .e{filter:blur(1.2px);transform:translateY(-2px)}
+.cell.land{animation:land .28s}
+@keyframes land{0%{transform:scale(1.18)}60%{transform:scale(.94)}100%{transform:scale(1)}}
+.cell.hold{box-shadow:inset 0 0 0 4px #2b6cff}
+.cell.hold::after{content:"🔒";position:absolute;top:1px;left:3px;font-size:calc(var(--cs) * .16)}
+.cell.star{box-shadow:inset 0 0 0 4px var(--y),0 0 10px var(--y)}
+.cell.star::before{content:"★";position:absolute;top:-2px;right:3px;color:var(--y);-webkit-text-stroke:1.5px #000;font-size:calc(var(--cs) * .22)}
+.cell.hold.star{box-shadow:inset 0 0 0 4px #2b6cff,0 0 10px var(--y)}
+#bal{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:none}
+#bal span{border:2px solid var(--k);border-radius:14px;padding:1px 9px;background:#fff;opacity:.45;font-size:14px}
+#bal span.on{opacity:1;background:var(--g);color:#fff}
+#bal span.big{opacity:1;background:var(--y);color:var(--k)}
+#btns{display:flex;gap:8px;width:100%;max-width:420px;flex:none}
+.btn{flex:1;font-family:"Black Han Sans",Jua,sans-serif;font-size:21px;padding:10px 6px;border:3px solid #000;border-radius:14px;box-shadow:0 4px 0 #000;background:#fff}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.btn.y{background:var(--y)}.btn.p{background:var(--p);color:#fff}.btn.g{background:var(--g);color:#fff}
+.btn:disabled{opacity:.45;transform:none;box-shadow:0 4px 0 #000}
+.btn small{display:block;font-family:Jua;font-size:12px;margin-top:1px}
+#hint{font-size:13px;color:#6a4b3a;text-align:center;flex:none;min-height:16px}
+#ov{position:absolute;inset:0;background:rgba(27,11,20,.62);display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+#ov.on{display:flex}
+.pan{width:100%;max-width:420px;max-height:100%;overflow:auto;background:#fff;border:4px solid #000;border-radius:20px;box-shadow:0 6px 0 #000;padding:16px 16px 14px;position:relative}
+.pan h2{font-family:"Black Han Sans";font-size:26px;margin:0 0 6px;letter-spacing:-.5px}
+.pan p{margin:6px 0;font-size:15px;line-height:1.45}
+.sun{background:repeating-conic-gradient(from 0deg at 50% 0%,#ffe21a 0 9deg,#ffd000 9deg 18deg)}
+.ttl{font-family:"Black Han Sans";font-size:54px;line-height:1;margin:4px 0 2px;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke;text-shadow:0 5px 0 #000;text-align:center}
+.sub{text-align:center;font-size:18px;margin-bottom:8px}
+.how{background:#fff;border:3px solid #000;border-radius:14px;padding:8px 12px;margin:8px 0}
+.how p{font-size:14.5px;margin:5px 0}
+.row{display:flex;gap:8px;margin-top:10px}
+.shopL{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.it{display:flex;align-items:center;gap:10px;border:3px solid #000;border-radius:14px;padding:7px 10px;background:#fffaf0;text-align:left;width:100%}
+.it .ic{font-size:30px;width:40px;text-align:center;flex:none}
+.it b{font-size:16px;display:block}
+.it u{text-decoration:none;font-size:12.5px;color:#6a4b3a;display:block;line-height:1.35}
+.it .pr{margin-left:auto;flex:none;background:var(--y);border:2px solid #000;border-radius:12px;padding:2px 8px;font-size:15px}
+.it:disabled{opacity:.45}
+.it.bad{background:#ffe9e3}
+.bag{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.bag button{border:2px solid #000;border-radius:10px;background:#fff;padding:2px 7px;font-size:17px}
+.bag button:disabled{opacity:.4}
+.lk{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.lk a{display:block;text-align:center;border:3px solid #000;border-radius:12px;padding:8px;text-decoration:none;color:var(--k);background:#fff;font-size:15px}
+.lk a.n{background:var(--c)}
+.tip{font-size:12.5px;color:#7a6a5a;margin-top:10px;line-height:1.4}
+.chk{background:#f1fff4;border:3px solid #000;border-radius:14px;padding:6px 12px;margin:8px 0}
+.chk p{font-size:14.5px;margin:4px 0}
+#ban{position:absolute;left:0;right:0;top:30%;text-align:center;pointer-events:none;z-index:4;font-family:"Black Han Sans";font-size:34px;color:#fff;-webkit-text-stroke:2.5px #000;paint-order:stroke;text-shadow:0 4px 0 #000;opacity:0;transition:opacity .25s,transform .25s;transform:scale(.8)}
+#ban.on{opacity:1;transform:scale(1)}
+#ban small{display:block;font-family:Jua;font-size:17px;-webkit-text-stroke:0;color:#fff;text-shadow:0 2px 0 #000;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="hud"><span class="chip" id="dayC">1일째</span><span class="chip" id="hpC">❤️ 12</span><span class="chip" id="coinC">🪙 0</span><span class="sp"></span><button id="bSnd" aria-label="소리">🔊</button><button id="bHelp" aria-label="도움말">?</button></div>
+ <canvas id="field"></canvas>
+ <div id="low">
+  <div id="tray"></div>
+  <div id="bal"><span data-g="단백질">단백질</span><span data-g="채소">채소</span><span data-g="곡물">곡물</span><span data-g="과일">과일</span></div>
+  <div id="hint"></div>
+  <div id="btns"><button class="btn y" id="bSpin">돌리기!</button><button class="btn p" id="bGo" disabled>출동!</button></div>
+ </div>
+ <div id="ban"></div>
+ <div id="ov"><div class="pan" id="pan"></div></div>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let P={best:0,mute:false,wins:0};try{P=Object.assign(P,JSON.parse(localStorage.getItem("tray-slot")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("tray-slot",JSON.stringify(P))}catch(e){}};
+
+/* ---------- 소리 (iOS 사파리 대응) ---------- */
+let AC;try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+function au(){AC=AC||new (window.AudioContext||webkitAudioContext)();if(AC.state!=="running")AC.resume().catch(()=>{});return AC}
+function unlock(){if(P.mute)return;try{const c=au(),s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}}
+["pointerdown","touchend","click","keydown"].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
+function beep(f,t=.09,type="sine",v=.12,to,at=0){if(P.mute)return;try{au();const o=AC.createOscillator(),a=AC.createGain(),n=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(a).connect(AC.destination);o.start(n);o.stop(n+t)}catch(e){}}
+
+/* ---------- 데이터 ---------- */
+const FOOD={
+ egg:{e:"🥚",n:"달걀",g:"단백질",u:"neu",p:4,f:"달걀 단백질은 면역세포와 항체를 만드는 재료예요."},
+ fish:{e:"🐟",n:"생선",g:"단백질",u:"bcell",p:5,f:"생선은 질 좋은 단백질이에요. 항체도 단백질로 만들어요."},
+ bean:{e:"🫘",n:"콩·두부",g:"단백질",u:"tcell",p:5,f:"콩과 두부는 식물성 단백질이에요."},
+ brocc:{e:"🥦",n:"브로콜리",g:"채소",u:"mac",p:5,f:"채소의 비타민과 식이섬유가 몸 구석구석을 도와요."},
+ rice:{e:"🍚",n:"잡곡밥",g:"곡물",fx:"rice",p:3,f:"잡곡밥은 천천히 오래가는 에너지를 줘요."},
+ orange:{e:"🍊",n:"귤",g:"과일",fx:"vitc",p:4,f:"비타민 C는 백혈구가 일하는 걸 도와요."},
+ water:{e:"💧",n:"물",g:"물",fx:"water",p:3,f:"물은 혈액이 영양소를 나르는 걸 도와요."},
+ donut:{e:"🍩",n:"도넛",g:"간식",fx:"sugar",p:0,f:"단 간식은 혈당을 확 올렸다가 뚝 떨어뜨려요."},
+ none:{e:"",n:"빈칸",g:"",p:0}};
+const LBL={egg:"호중구",fish:"B세포",bean:"T세포",brocc:"대식세포",rice:"체력 UP",orange:"속도 UP",water:"회복",donut:"반짝 힘",none:""};
+const UN={
+ neu:{n:"호중구",col:"#ffffff",hp:34,atk:7,rate:.6,rng:30},
+ mac:{n:"대식세포",col:"#f4c58f",hp:88,atk:6,rate:1,rng:30,eat:.3},
+ bcell:{n:"B세포",col:"#9cc6ff",hp:22,atk:3,rate:1,rng:240,mark:4},
+ tcell:{n:"킬러 T세포",col:"#8fe3b4",hp:28,atk:9,rate:.85,rng:160}};
+const EN={
+ bac:{n:"세균",hp:22,sp:24,atk:4,rate:.9,r:12,rew:1,dmg:1,col:"#7ccf4f"},
+ fast:{n:"꼬리 세균",hp:14,sp:46,atk:3,rate:.8,r:10,rew:1,dmg:1,col:"#4fc7a4"},
+ virus:{n:"바이러스",hp:20,sp:28,atk:5,rate:.9,r:11,rew:1,dmg:1,col:"#b07ae6",virus:1},
+ fat:{n:"뚱보 세균",hp:95,sp:14,atk:9,rate:1.2,r:18,rew:3,dmg:2,col:"#a7c93a"},
+ cold:{n:"감기 대장",hp:380,sp:10,atk:10,rate:1.1,r:28,rew:15,dmg:5,col:"#9b6be0",virus:1,boss:1,min:"virus"},
+ food:{n:"식중독 대왕",hp:700,sp:9,atk:14,rate:1.1,r:30,rew:25,dmg:6,col:"#86b532",boss:1,min:"bac"},
+ flu:{n:"독감 대왕",hp:850,sp:9,atk:15,rate:1,r:32,rew:40,dmg:8,col:"#7f4fd1",virus:1,boss:1,min:"virus"}};
+const CARDS={
+ sleep:{i:"😴",n:"꿀잠",e:"하트 +3 (최대치도 +3)",f:"푹 자야 면역세포가 힘을 내요."},
+ wash:{i:"🧼",n:"손 씻기",e:"몰려오는 세균 수 -15%",f:"비누로 30초 손 씻기만 해도 들어오는 세균이 확 줄어요."},
+ walk:{i:"🚶",n:"꾸준한 운동",e:"모든 면역세포 체력 +15%",f:"꾸준히 움직이면 면역세포 순찰이 활발해져요."},
+ vac:{i:"💉",n:"예방접종",e:"바이러스·대장에게 피해 +40%",f:"백신은 적의 얼굴을 미리 기억하게 해요."},
+ bf:{i:"🌅",n:"아침밥",e:"매일 다시 돌리기 +1번",f:"아침을 챙겨 먹으면 하루를 힘차게 시작해요."},
+ even:{i:"🥗",n:"골고루 습관",e:"골고루 보너스 공격력 +25% 더",f:"한 가지만 많이 먹기보다 여러 가지를 골고루!"},
+ drink:{i:"🚰",n:"물 자주 마시기",e:"💧 회복량 2배",f:"목마르기 전에 조금씩 자주 마셔요."}};
+const LAST=15,BOSS={5:"cold",10:"food",15:"flu"};
+
+/* ---------- 상태 ---------- */
+let S=null,mode="title",spd=1;
+function newRun(){S={r:1,hp:12,maxHp:12,coin:0,bag:{egg:4,brocc:2,fish:1,rice:2,orange:1,water:1,none:1},lvl:{egg:0,fish:0,bean:0,brocc:0},card:{},
+ tray:Array(9).fill("none"),hold:Array(9).fill(false),spun:false,rr:0,spinning:false,
+ units:[],en:[],shots:[],fx:[],txt:[],spawn:[],st:0,bt:0,live:false,kills:0,leaks:0,offers:[],lvOffer:null,cause:""};}
+const bagArr=()=>{const a=[];for(const k in S.bag)for(let i=0;i<S.bag[k];i++)a.push(k);return a};
+const bagN=()=>bagArr().length;
+const pick=()=>{const a=bagArr();return a.length?a[Math.floor(Math.random()*a.length)]:"none"};
+
+/* ---------- 식판 판정 ---------- */
+function judge(tr){const star=Array(9).fill(false),lines=[];
+ const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
+ for(const l of L){const k=tr[l[0]];if(k==="none"||k==="donut")continue;if(l.every(i=>tr[i]===k)){l.forEach(i=>star[i]=true);lines.push(l)}}
+ const gs=new Set(tr.map(k=>FOOD[k].g));const bal=["단백질","채소","곡물","과일"].every(g=>gs.has(g));
+ return{star,lines,bal,gs}}
+function rowMods(tr,st){const m=[0,1,2].map(()=>({hp:1,rate:1,heal:0,sugar:0,coin:0}));
+ tr.forEach((k,i)=>{const r=Math.floor(i/3),w=st[i]?2:1,F=FOOD[k];
+  if(F.fx==="rice"){m[r].hp+=.2*w;m[r].coin+=1}
+  if(F.fx==="vitc")m[r].rate+=.3*w;
+  if(F.fx==="water")m[r].heal+=5*w*(S.card.drink?2:1);
+  if(F.fx==="sugar"){m[r].sugar++;m[r].coin+=2}});return m}
+
+/* ---------- 화면 크기 ---------- */
+const W=400;let FH=250,SC=1,DPR=1;const cv=$("#field"),g=cv.getContext("2d");
+const XS=[78,128,178],laneY=i=>16+(i+.5)*(FH-24)/3;
+function size(){const app=$("#app"),aw=app.clientWidth,ah=app.clientHeight;SC=aw/W;DPR=Math.min(3,devicePixelRatio||1);
+ const fh=Math.round(Math.min(ah*.34,aw*.62));cv.style.height=fh+"px";cv.width=Math.round(aw*DPR);cv.height=Math.round(fh*DPR);FH=fh/SC;
+ const low=$("#low"),lh=low.clientHeight-$("#bal").offsetHeight-$("#btns").offsetHeight-$("#hint").offsetHeight-34,tw=Math.max(150,Math.min(aw-24,lh,400));
+ const t=$("#tray");t.style.width=tw+"px";t.style.height=tw+"px";t.style.setProperty("--cs",(tw/3)+"px")}
+addEventListener("resize",()=>{size()});
+
+/* ---------- 식판 UI ---------- */
+const tray=$("#tray");const cells=[];
+for(let i=0;i<9;i++){const c=document.createElement("button");c.className="cell r"+Math.floor(i/3);c.innerHTML='<span class="e"></span><span class="l"></span>';c.onclick=()=>toggleHold(i);tray.appendChild(c);cells.push(c)}
+function paintCell(i,k){const c=cells[i];c.querySelector(".e").textContent=FOOD[k].e;c.querySelector(".l").textContent=LBL[k]||""}
+function paintTray(){if(!S)return;const J=judge(S.tray);for(let i=0;i<9;i++){paintCell(i,S.tray[i]);cells[i].classList.toggle("hold",S.hold[i]);cells[i].classList.toggle("star",S.spun&&J.star[i])}
+ document.querySelectorAll("#bal span").forEach(s=>{const on=S.spun&&J.gs.has(s.dataset.g);s.classList.toggle("on",on&&!J.bal);s.classList.toggle("big",S.spun&&J.bal)});
+ if(S.spun&&!S.live)previewUnits()}
+function toggleHold(i){if(!S||mode!=="spin"||!S.spun||S.spinning||S.rr<=0)return;S.hold[i]=!S.hold[i];beep(S.hold[i]?700:500,.05,"square",.06);paintTray();btns()}
+function btns(){const bs=$("#bSpin"),bg=$("#bGo"),h=$("#hint");
+ if(mode==="battle"){bs.innerHTML=spd===1?"1배속":"2배속<small>빠르게</small>";bs.disabled=false;bg.disabled=true;bg.textContent="막는 중…";h.textContent="면역세포가 자동으로 싸워요!";return}
+ bg.textContent="출동!";
+ if(!S.spun){bs.innerHTML="돌리기!";bs.disabled=S.spinning;bg.disabled=true;h.textContent="식판을 돌려 오늘의 밥상을 뽑아요"}
+ else{bs.innerHTML="다시 돌리기<small>남은 횟수 "+S.rr+" · 잠근 칸은 그대로</small>";bs.disabled=S.spinning||S.rr<=0;bg.disabled=S.spinning;
+  h.textContent=S.rr>0?"칸을 누르면 🔒잠금 · 같은 음식 3개 한 줄이면 ★강화":"이 식판으로 출동해요!"}}
+function hud(){$("#dayC").textContent=(S?S.r:1)+"일째";$("#hpC").textContent="❤️ "+(S?Math.max(0,S.hp):12);$("#coinC").textContent="🪙 "+(S?S.coin:0);$("#bSnd").textContent=P.mute?"🔇":"🔊"}
+
+/* ---------- 돌리기 ---------- */
+function spin(){if(!S||S.spinning||mode!=="spin")return;if(S.spun&&S.rr<=0)return;if(S.spun)S.rr--;else S.rr=2+(S.card.bf?1:0);
+ S.spinning=true;const keys=Object.keys(S.bag).filter(k=>S.bag[k]>0),res=S.tray.map((k,i)=>S.hold[i]?k:pick());
+ let done=0;const todo=[];for(let i=0;i<9;i++)if(!S.hold[i])todo.push(i);
+ if(!todo.length){S.spinning=false;btns();return}
+ todo.forEach(i=>{const c=cells[i],col=i%3,stopAt=360+col*230+Math.floor(i/3)*60;c.classList.add("spin");c.classList.remove("star");let t=0;
+  const iv=setInterval(()=>{t+=55;paintCell(i,keys[Math.floor(Math.random()*keys.length)]||"none");if(t%110===0)beep(900+col*80,.025,"square",.03);
+   if(t>=stopAt){clearInterval(iv);S.tray[i]=res[i];paintCell(i,res[i]);c.classList.remove("spin");c.classList.remove("land");void c.offsetWidth;c.classList.add("land");beep(320+col*60,.07,"triangle",.1);
+    if(++done===todo.length)spinDone()}},55)})}
+function spinDone(){S.spinning=false;S.spun=true;const J=judge(S.tray);paintTray();btns();
+ if(J.lines.length){banner("★ 줄 맞춤! ★<small>같은 음식 3개 → 강화</small>",1.2);[523,659,784,1047].forEach((f,i)=>beep(f,.12,"square",.07,0,i*.08))}
+ else if(J.bal){banner("🥗 골고루 보너스!<small>모든 면역세포 공격력 UP</small>",1.2);[523,784,1047].forEach((f,i)=>beep(f,.12,"sine",.1,0,i*.09))}}
+
+/* ---------- 면역세포 만들기 ---------- */
+function makeUnits(){const J=judge(S.tray),M=rowMods(S.tray,J.star),atkM=J.bal?1.25+(S.card.even?.25:0):1,out=[];
+ S.tray.forEach((k,i)=>{const u=FOOD[k].u;if(!u)return;const T=UN[u],row=Math.floor(i/3),col=i%3,st=J.star[i],lv=S.lvl[k]||0,
+  mul=(1+.35*lv)*(st?2:1),hp=T.hp*mul*M[row].hp*(S.card.walk?1.15:1);
+  out.push({t:u,food:k,row,col,x:XS[col],y:laneY(row),hp,max:hp,atk:T.atk*mul*atkM,rate:T.rate,rng:T.rng,cd:R(.1,.5),star:st,lv,anim:0,dead:false,ph:R(0,6),born:0})});
+ return{units:out,M,J}}
+function previewUnits(){S.units=makeUnits().units;for(const u of S.units)u.preview=true}
+
+/* ---------- 웨이브 ---------- */
+const hpMul=r=>1+.12*(r-1)+.008*(r-1)*(r-1);
+function waveList(r){const L=[],add=(k,n)=>{for(let i=0;i<n;i++)L.push(k)},w=S.card.wash?.85:1;
+ const n=Math.round((5+r*1.5)*w);
+ if(BOSS[r]){const b=BOSS[r];add("bac",Math.round(n*.35));if(r>=10)add("virus",Math.round(n*.25));if(r>=10)add("fat",2);L.sort(()=>Math.random()-.5);L.push(b);return L}
+ let bac=n;if(r>=3){const f=Math.round(n*.22);add("fast",f);bac-=f}if(r>=4){const v=Math.round(n*(.2+.01*r));add("virus",v);bac-=v}if(r>=6){const f=Math.round(1+r/5);add("fat",f);bac-=f}
+ add("bac",Math.max(2,bac));return L.sort(()=>Math.random()-.5)}
+function preview(){const L=waveList(S.r),c={};L.forEach(k=>c[k]=(c[k]||0)+1);return c}
+let nextWave=null;
+function spawnOne(k,lane,x){const E=EN[k],m=hpMul(S.r);const e={k,hp:E.hp*m,max:E.hp*m,sp:E.sp*R(.93,1.07),atk:E.atk*(1+.05*(S.r-1)),rate:E.rate,cd:R(.2,.6),r:E.r,lane:E.boss?1:lane,x:x||W+E.r+4,y:0,boss:!!E.boss,virus:!!E.virus,dmg:E.dmg,rew:E.rew,mark:0,hit:0,ph:R(0,6),dead:false,mt:3.5,bob:0};
+ e.y=laneY(e.lane);S.en.push(e);return e}
+
+/* ---------- 전투 ---------- */
+const WX=52,wallMax=()=>Math.round(50+10*S.r);
+function startBattle(){if(!S.spun||S.spinning||mode!=="spin")return;const mk=makeUnits();S.units=mk.units;S.M=mk.M;S.walls=[0,1,2].map(wallMax);S.wh=[0,0,0];
+ const coin=mk.M.reduce((a,m)=>a+m.coin,0);if(coin){S.coin+=coin;pop(200,30,"+"+coin+" 🪙","#ffe21a",18)}
+ S.spawn=nextWave||waveList(S.r);nextWave=null;S.st=.6;S.bt=0;S.live=true;S.en=[];S.shots=[];S.hold.fill(false);mode="battle";
+ const b=BOSS[S.r];banner(b?"대장 출현!<small>"+EN[b].n+"이 다가와요</small>":S.r+"일째 방어<small>세균이 몰려와요!</small>",1.3);beep(392,.12,"square",.08);beep(523,.2,"square",.08,0,.12);paintTray();btns();hud()}
+function rateMul(u){const m=S.M[u.row];let r=m.rate;if(m.sugar)r*=S.bt<6?1+.25*m.sugar:Math.max(.4,1-.3*m.sugar);return r}
+function blocker(e){let b=null;for(const u of S.units){if(u.dead)continue;if(!e.boss&&u.row!==e.lane)continue;if(u.x>e.x+4)continue;if(!b||u.x>b.x)b=u}return b}
+function targetFor(u){let b=null;for(const e of S.en){if(e.dead||e.x>W+2)continue;const lane=e.boss||e.lane===u.row||u.t==="bcell"||(u.t==="tcell"&&Math.abs(e.lane-u.row)===1);if(!lane)continue;
+  const dx=e.x-u.x;if(dx<-12||dx>u.rng+e.r)continue;if(u.t==="bcell"&&b&&!b.mark&&e.mark)continue;if(!b||(u.t==="bcell"&&b.mark&&!e.mark)||e.x<b.x)b=e}return b}
+function hurtE(e,d,u){if(e.dead)return;let m=e.mark>0?1.5:1;if(e.virus)m*=u==="tcell"?2.2:.6;if((e.virus||e.boss)&&S.card.vac)m*=1.4;e.hp-=d*m;e.hit=.12;if(e.hp<=0)killE(e)}
+function killE(e){e.dead=true;S.kills++;S.coin+=e.rew;hud();pop(e.x,e.y-e.r-6,"+"+e.rew,"#ffe21a",e.boss?20:13);burst(e.x,e.y,EN[e.k].col,e.boss?30:9);beep(e.boss?160:240+Math.random()*80,.08,"square",.06,e.boss?60:120);
+ if(e.boss){shake=.6;banner("대장 처치!",1)}}
+function update(dt){if(!S)return;
+ for(const f of S.fx){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=260*dt}S.fx=S.fx.filter(f=>f.t<f.l);
+ for(const t of S.txt){t.t+=dt;t.y-=26*dt}S.txt=S.txt.filter(t=>t.t<1);
+ if(mode!=="battle")return;S.bt+=dt;for(let i=0;i<3;i++)S.wh[i]=Math.max(0,S.wh[i]-dt);
+ S.st-=dt;if(S.st<=0&&S.spawn.length){const k=S.spawn.shift();spawnOne(k,Math.floor(Math.random()*3));S.st=Math.max(.45,1.1-S.r*.04)}
+ for(const e of S.en){if(e.dead)continue;e.hit=Math.max(0,e.hit-dt);if(e.mark>0)e.mark-=dt;
+  if(e.boss){e.mt-=dt;if(e.mt<=0){e.mt=5;for(let i=0;i<1;i++){const m=spawnOne(EN[e.k].min,Math.floor(Math.random()*3),e.x+R(-6,6));m.hp*=.6;m.max=m.hp}beep(200,.1,"sawtooth",.05)}}
+  const b=blocker(e),wl=e.lane;if(!(b&&e.x-b.x<=e.r+15)&&S.walls[wl]>0&&e.x<=WX+e.r+8){e.cd-=dt;e.bob=Math.sin(S.bt*14)*1.5;if(e.cd<=0){e.cd=e.rate;S.walls[wl]-=e.atk;S.wh[wl]=.15;if(S.walls[wl]<=0){pop(WX+20,e.y-16,"장벽 뚫림!","#ff6b3d",13);burst(WX,e.y,"#f2b98a",12);beep(140,.2,"sawtooth",.08,70)}}}
+  else if(b&&e.x-b.x<=e.r+15){e.cd-=dt;e.bob=Math.sin(S.bt*14)*1.5;if(e.cd<=0){e.cd=e.rate;b.hp-=e.atk;b.hit=.12;if(b.hp<=0&&!b.dead){b.dead=true;burst(b.x,b.y,UN[b.t].col,10);pop(b.x,b.y-18,"으악","#fff",13);beep(150,.15,"sawtooth",.06,80)}}}
+  else{e.x-=e.sp*dt;e.bob=0}
+  if(e.x<26){e.dead=true;S.hp-=e.dmg;S.leaks++;shake=.35;pop(34,e.y-16,"-"+e.dmg+"❤️","#ff6b3d",16);beep(120,.2,"sawtooth",.1,60);hud()}}
+ for(const u of S.units){if(u.dead)continue;u.anim=Math.max(0,u.anim-dt);u.hit=Math.max(0,(u.hit||0)-dt);u.born+=dt;
+  const m=S.M[u.row];if(m.heal){u.ht=(u.ht||0)+dt;if(u.ht>=3){u.ht=0;if(u.hp<u.max){u.hp=Math.min(u.max,u.hp+m.heal);pop(u.x,u.y-20,"+"+m.heal,"#19d3f0",11)}}}
+  u.cd-=dt*rateMul(u);if(u.cd>0)continue;const e=targetFor(u);if(!e)continue;u.cd=u.rate;u.anim=.18;
+  if(u.t==="neu"||u.t==="mac"){if(u.t==="mac"&&!e.boss&&e.hp/e.max<UN.mac.eat){killE(e);pop(e.x,e.y-14,"꿀꺽!","#fff",14);beep(180,.12,"sine",.12,90)}else{hurtE(e,u.atk,u.t);beep(u.t==="mac"?220:520,.03,"square",.035)}}
+  else S.shots.push({x:u.x+10,y:u.y-2,e,u,sp:u.t==="bcell"?380:520,t:u.t})}
+ for(const s of S.shots){const e=s.e;if(e.dead){s.done=1;continue}const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy);if(d<8){s.done=1;hurtE(e,s.u.atk,s.t);if(s.t==="bcell")e.mark=UN.bcell.mark;beep(s.t==="bcell"?760:980,.03,"triangle",.035);continue}s.x+=dx/d*s.sp*dt;s.y+=dy/d*s.sp*dt}
+ S.shots=S.shots.filter(s=>!s.done);S.en=S.en.filter(e=>!e.dead);
+ if(S.hp<=0){gameOver();return}
+ if(!S.spawn.length&&!S.en.length)roundWin()}
+function roundWin(){S.live=false;mode="wait";const bonus=4+S.r;S.coin+=bonus;const heal=S.hp<S.maxHp?1:0;S.hp+=heal;banner(S.r+"일째 방어 성공!<small>+"+bonus+" 🪙"+(heal?" · 푹 자고 ❤️+1":"")+"</small>",1.4);[523,659,784].forEach((f,i)=>beep(f,.14,"square",.07,0,i*.1));hud();
+ if(S.r>P.best){P.best=S.r;save()}
+ setTimeout(()=>{if(S.r>=LAST){win();return}if(S.r%3===0)showCards();else showShop(true)},1300)}
+
+/* ---------- 상점 ---------- */
+const POOL=["egg","egg","fish","fish","bean","bean","brocc","brocc","rice","orange","orange","water"];
+function rollOffers(){const pool=POOL.filter(k=>k!=="bean"||S.r>=2);S.offers=[];const seen=new Set();while(S.offers.length<3){const k=pool[Math.floor(Math.random()*pool.length)];if(seen.has(k))continue;seen.add(k);S.offers.push(k)}
+ S.donutTaken=false}
+function rollLv(){S.lvOffers=["egg","fish","bean","brocc"].filter(k=>S.bag[k]>0).sort(()=>Math.random()-.5).slice(0,2);S.lvBought={}}
+const lvCost=k=>5+3*(S.lvl[k]||0);
+function showShop(fresh){if(fresh){rollOffers();rollLv()}mode="shop";const pan=$("#pan");
+ let h=`<h2>🛒 시장 보기</h2><p>내일은 <b>${S.r+1}일째</b>${BOSS[S.r+1]?` · <b style="color:#ff6b3d">대장 ${EN[BOSS[S.r+1]].n} 출현!</b>`:""} · 가진 돈 <b>🪙 ${S.coin}</b></p><div class="shopL">`;
+ S.offers.forEach((k,i)=>{const F=FOOD[k];h+=`<button class="it" data-o="${i}" ${k&&S.coin>=F.p?"":"disabled"}>${k?`<span class="ic">${F.e}</span><div><b>${F.n} 넣기 <small>→ ${LBL[k]}</small></b><u>${F.f}</u></div><span class="pr">🪙${F.p}</span>`:`<span class="ic">✅</span><div><b>장바구니에 담았어요</b></div>`}</button>`});
+ for(const k of S.lvOffers){if(S.lvBought[k])continue;const c=lvCost(k);h+=`<button class="it" data-lv="${k}" ${S.coin>=c?"":"disabled"}><span class="ic">${FOOD[k].e}</span><div><b>⬆ ${UN[FOOD[k].u].n} 훈련 → Lv${(S.lvl[k]||0)+2}</b><u>${FOOD[k].n}로 부르는 ${UN[FOOD[k].u].n}가 계속 35% 더 세져요</u></div><span class="pr">🪙${c}</span></button>`}
+ if(!S.donutTaken)h+=`<button class="it bad" id="sDo"><span class="ic">🍩</span><div><b>도넛 세일 (공짜 + 🪙6)</b><u>지금은 돈을 받지만 식판 주머니에 🍩가 하나 들어가요. 🍩는 처음엔 반짝 빠르다가 금방 처져요.</u></div><span class="pr">+6</span></button>`;
+ h+=`</div><p style="font-size:14px">식판 주머니 (${bagN()}개) · <b>눌러서 빼기 🪙2</b></p><div class="bag">`;
+ for(const k in S.bag)if(S.bag[k]>0)h+=`<button data-rm="${k}" ${S.coin>=2&&bagN()>6?"":"disabled"}>${FOOD[k].e||"⬜"}×${S.bag[k]}</button>`;
+ h+=`</div><div class="row"><button class="btn" id="sRe" ${S.coin>=2?"":"disabled"}>새로 보기<small>🪙2</small></button><button class="btn y" id="sNext">다음 날 →</button></div>`;
+ pan.innerHTML=h;$("#ov").classList.add("on");hud();
+ pan.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const i=+b.dataset.o,k=S.offers[i];if(!k||S.coin<FOOD[k].p)return;S.coin-=FOOD[k].p;S.bag[k]=(S.bag[k]||0)+1;S.offers[i]=null;beep(660,.08);beep(880,.1,"sine",.1,0,.07);showShop()});
+ pan.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const k=b.dataset.rm;if(S.coin<2||bagN()<=6)return;S.coin-=2;S.bag[k]--;beep(300,.08,"square",.06);showShop()});
+ pan.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{const k=b.dataset.lv,c=lvCost(k);if(S.coin<c)return;S.coin-=c;S.lvl[k]=(S.lvl[k]||0)+1;S.lvBought[k]=1;[523,784,1047].forEach((f,i)=>beep(f,.1,"square",.07,0,i*.07));showShop()});
+ const dn=$("#sDo");if(dn)dn.onclick=()=>{S.coin+=6;S.bag.donut=(S.bag.donut||0)+1;S.donutTaken=true;beep(880,.08);beep(440,.15,"sawtooth",.05,0,.08);showShop()};
+ $("#sRe").onclick=()=>{if(S.coin<2)return;S.coin-=2;const dt=S.donutTaken;rollOffers();S.donutTaken=dt;beep(500,.06,"square",.05);showShop()};
+ $("#sNext").onclick=nextDay}
+function nextDay(){$("#ov").classList.remove("on");S.r++;S.spun=false;S.rr=0;S.hold.fill(false);S.tray.fill("none");S.units=[];S.en=[];mode="spin";nextWave=waveList(S.r);hud();paintTray();btns();
+ const b=BOSS[S.r];banner(b?S.r+"일째<small>대장 "+EN[b].n+"이 온대요!</small>":S.r+"일째<small>식판을 돌려요</small>",1.2)}
+function showCards(){mode="cards";const ks=Object.keys(CARDS).filter(k=>k==="sleep"||!S.card[k]).sort(()=>Math.random()-.5).slice(0,3);
+ let h=`<h2>🌟 습관 카드 하나 고르기</h2><p>${S.r}일 동안 잘 버텼어요! 몸에 좋은 습관 하나를 골라요.</p><div class="shopL">`;
+ ks.forEach(k=>{const C=CARDS[k];h+=`<button class="it" data-c="${k}"><span class="ic">${C.i}</span><div><b>${C.n} · ${C.e}</b><u>${C.f}</u></div></button>`});
+ $("#pan").innerHTML=h+"</div>";$("#ov").classList.add("on");
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const k=b.dataset.c;S.card[k]=(S.card[k]||0)+1;if(k==="sleep"){S.hp+=3;S.maxHp+=3}[523,659,784,1047].forEach((f,i)=>beep(f,.1,"sine",.1,0,i*.07));hud();showShop(true)})}
+
+/* ---------- 끝 ---------- */
+const LINKS=`<div class="lk"><a class="n" href="/04-immunity/">📒 면역과 염증 노트 보러 가기</a><a href="/play/defense/">🛡️ 면역 디펜스 하러 가기</a><a href="/play/">🚚 몸속 배송단 하러 가기</a><a href="https://www.instagram.com/matthew_healthstudy/" target="_blank" rel="noopener">📷 인스타그램 @matthew_healthstudy</a><a href="/">🏠 매튜의 건강공부 노트</a></div><p class="tip">재미로 배우는 게임입니다. 감염이 잦거나 오래가면 진료로 원인을 확인하세요.</p>`;
+function gameOver(){mode="over";S.live=false;beep(300,.2,"sawtooth",.08,120);beep(200,.4,"sawtooth",.08,70,.2);
+ const day=S.r,J=judge(S.tray);let tip="단백질 반찬을 늘려 면역세포를 더 많이 불러 보세요.";
+ if(S.en.some(e=>e.virus)&&!S.tray.includes("bean"))tip="바이러스는 킬러 T세포(🫘 콩·두부)가 2배로 잘 잡아요.";else if(!J.bal)tip="단백질·채소·곡물·과일을 골고루 담으면 공격력이 올라가요.";else if((S.bag.donut||0)>1)tip="🍩가 많으면 금방 힘이 빠져요. 시장에서 빼 보세요.";
+ $("#pan").innerHTML=`<div class="sun" style="margin:-16px -16px 10px;padding:14px 10px 10px;border-bottom:4px solid #000;border-radius:16px 16px 0 0"><div class="ttl" style="font-size:40px">쓰러졌어요</div></div><p style="text-align:center;font-size:18px"><b>${day}일째</b>까지 버텼어요 · 최고 기록 ${P.best}일째</p><div class="how"><p>💡 ${tip}</p></div><div class="row"><button class="btn y" id="bRe">다시 하기</button></div>${LINKS}`;
+ $("#ov").classList.add("on");$("#bRe").onclick=start}
+function win(){mode="over";P.wins++;P.best=LAST;save();[523,659,784,1047,1319].forEach((f,i)=>beep(f,.16,"square",.08,0,i*.11));
+ $("#pan").innerHTML=`<div class="sun" style="margin:-16px -16px 10px;padding:14px 10px 10px;border-bottom:4px solid #000;border-radius:16px 16px 0 0"><div class="ttl" style="font-size:40px">15일 완주!</div></div><p style="text-align:center;font-size:17px">세균·바이러스·대장 셋까지 다 막았어요!</p>
+ <div class="chk"><p><b>진짜 밥상에서도 체크해 봐요</b></p><p>☐ 끼니마다 단백질 반찬 한 가지 (달걀·생선·콩·고기)</p><p>☐ 채소 반찬 두 가지 이상</p><p>☐ 흰쌀 대신 잡곡밥</p><p>☐ 하루 과일 한두 번</p><p>☐ 단 간식·음료는 가끔만</p><p>☐ 물 자주, 잠 푹</p></div><div class="row"><button class="btn y" id="bRe">다시 하기</button></div>${LINKS}`;
+ $("#ov").classList.add("on");$("#bRe").onclick=start}
+
+/* ---------- 화면 ---------- */
+let bT=0;function banner(t,d){const b=$("#ban");b.innerHTML=t;b.classList.add("on");clearTimeout(bT);bT=setTimeout(()=>b.classList.remove("on"),(d||1.2)*1000)}
+function pop(x,y,tx,c,s){if(S)S.txt.push({x,y,tx,c,s:s||14,t:0})}
+function burst(x,y,col,n){for(let i=0;i<n;i++){const a=R(0,6.28),v=R(40,140);S.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,t:0,l:R(.35,.7),col,r:R(2,4.5)})}}
+function title(){mode="title";$("#pan").innerHTML=`<div class="sun" style="margin:-16px -16px 8px;padding:16px 10px 12px;border-bottom:4px solid #000;border-radius:16px 16px 0 0"><div style="text-align:center;font-size:40px">🍱🎰</div><div class="ttl">식판 슬롯</div></div>
+ <div class="sub">골고루 먹고 세균을 막아라!</div>
+ <div class="how"><p>🎰 식판을 돌리면 음식이 나와요. <b>단백질 음식은 면역세포</b>가 돼요. (🥚호중구 🐟B세포 🫘T세포 🥦대식세포)</p><p>➡️ <b>식판 한 줄 = 전투 한 줄.</b> 오른쪽 칸이 맨 앞이에요. 맨 뒤는 🧱피부 장벽이 지켜요.</p><p>★ 같은 음식 3개가 한 줄이면 강화! 단백질·채소·곡물·과일을 다 담으면 <b>골고루 보너스</b>!</p><p>🛒 이긴 날엔 시장에서 음식을 사 식판 주머니를 채워요. 15일을 버티면 승리!</p></div>
+ <div class="row"><button class="btn y" id="bStart">시작!</button></div>${P.best?`<p style="text-align:center;font-size:14px;margin-top:8px">최고 기록: ${P.best>=LAST?"15일 완주 🏆":P.best+"일째"}</p>`:""}<p class="tip" style="text-align:center"><a href="/" style="color:#7a6a5a">매튜의 건강공부 노트</a></p>`;
+ $("#ov").classList.add("on");$("#bStart").onclick=start}
+function start(){newRun();$("#ov").classList.remove("on");mode="spin";nextWave=waveList(1);hud();paintTray();btns();size();banner("1일째<small>식판을 돌려요!</small>",1.3)}
+function help(){if(mode==="battle")return;const prev=mode;$("#pan").innerHTML=`<h2>도움말</h2><div class="how">
+ <p>🥚 <b>호중구</b>: 가까이 온 세균을 빠르게 공격</p><p>🥦 <b>대식세포</b>: 튼튼한 방패. 약해진 적은 꿀꺽</p><p>🐟 <b>B세포</b>: 멀리 항체를 쏴 약점 표시 (모두의 피해 1.5배)</p><p>🫘 <b>킬러 T세포</b>: 바이러스에 2배. 옆 줄도 공격</p>
+ <p>🍚 같은 줄 체력 UP + 🪙1 · 🍊 같은 줄 공격 속도 UP · 💧 같은 줄 회복</p><p>🍩 🪙2 + 처음 6초 빠름 → 그 뒤로 축 처짐</p><p>바이러스는 T세포 말고는 잘 안 맞아요(피해 60%).</p><p>🧱 <b>피부 장벽</b>: 줄마다 있는 첫 방어벽이에요. 뚫리면 세균이 몸으로 들어와 ❤️가 줄어요. 매일 새로 튼튼해져요.</p><p>😴 하루를 막아 내면 푹 자고 ❤️ 1개 회복!</p></div>
+ <div class="row">${mode==="spin"?`<button class="btn" id="bQuit">처음으로</button>`:""}<button class="btn y" id="bBack">닫기</button></div>`;$("#ov").classList.add("on");
+ $("#bBack").onclick=()=>{if(prev==="shop")showShop();else if(prev==="cards")showCards();else if(prev==="title")title();else $("#ov").classList.remove("on")};const q=$("#bQuit");if(q)q.onclick=title}
+$("#bSpin").onclick=()=>{if(mode==="battle"){spd=spd===1?2:1;btns();return}spin()};
+$("#bGo").onclick=startBattle;
+$("#bSnd").onclick=()=>{P.mute=!P.mute;save();hud();if(!P.mute){unlock();beep(660,.08)}};
+$("#bHelp").onclick=help;
+
+/* ---------- 그리기 ---------- */
+let shake=0;
+function ol(c,t,x,y,col,sz){c.font=sz+'px "Black Han Sans",Jua,sans-serif';c.textAlign="center";c.lineJoin="round";c.lineWidth=Math.min(3.5,sz*.24);c.strokeStyle="#000";c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)}
+function face(c,x,y,r,angry){for(const s of[-1,1]){c.fillStyle="#000";c.beginPath();c.ellipse(x+s*r*.32,y-r*.08,r*.13,r*.17,0,0,7);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(x+s*r*.32-r*.04,y-r*.15,r*.05,0,7);c.fill()}
+ c.strokeStyle="#000";c.lineWidth=Math.max(1.4,r*.09);c.lineCap="round";c.beginPath();
+ if(angry){c.moveTo(x-r*.52,y-r*.42);c.lineTo(x-r*.16,y-r*.26);c.moveTo(x+r*.52,y-r*.42);c.lineTo(x+r*.16,y-r*.26);c.moveTo(x-r*.2,y+r*.34);c.quadraticCurveTo(x,y+r*.18,x+r*.2,y+r*.34)}
+ else c.arc(x,y+r*.14,r*.2,.3,Math.PI-.3);c.stroke()}
+function drawUnit(c,u,t){const T=UN[u.t];let r=u.t==="mac"?16:13;if(u.star)r*=1.15;r*=1+.06*u.lv;
+ const lunge=u.anim>0?Math.sin(u.anim/.18*Math.PI)*(u.t==="neu"||u.t==="mac"?7:-3):0,bob=Math.sin(t*3+u.ph)*1.2,x=u.x+lunge,y=u.y+bob;
+ c.globalAlpha=u.preview?.92:1;
+ c.fillStyle="rgba(0,0,0,.16)";c.beginPath();c.ellipse(u.x,u.y+r*.95,r*.85,r*.25,0,0,7);c.fill();
+ if(u.star){c.fillStyle="rgba(255,226,26,.35)";c.beginPath();c.arc(x,y,r*1.45,0,7);c.fill()}
+ c.lineWidth=3;c.strokeStyle="#000";c.fillStyle=u.hit>0?"#ff8a8a":T.col;c.beginPath();
+ if(u.t==="neu"||u.t==="mac"){for(let i=0;i<=24;i++){const a=i/24*6.283,rr=r*(1+.07*Math.sin(a*5+u.ph));c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}}else c.arc(x,y,r,0,7);c.fill();c.stroke();
+ if(u.t==="bcell")for(const a of[-2.1,-1.05]){const bx=x+Math.cos(a)*r,by=y+Math.sin(a)*r;c.strokeStyle="#000";c.lineWidth=4;yy(c,bx,by,a,r*.42);c.strokeStyle="#2b6cff";c.lineWidth=2.2;yy(c,bx,by,a,r*.42)}
+ if(u.t==="tcell")bolt(c,x+r*.55,y-r*.8,r*.7);
+ if(u.t==="neu"){c.strokeStyle="#000";c.lineWidth=r*.36;c.beginPath();c.arc(x,y,r*.86,Math.PI*1.18,Math.PI*1.82);c.stroke();c.strokeStyle="#ff3d3d";c.lineWidth=r*.24;c.stroke()}
+ if(u.t==="mac"&&u.anim>0){face(c,x,y,r,false);c.fillStyle="#7a2a1a";c.beginPath();c.ellipse(x,y+r*.32,r*.3,r*.22,0,0,7);c.fill()}else face(c,x,y,r,false);
+ if(u.star)ol(c,"★",x,y-r-4,"#ffe21a",15);
+ if(u.lv>0&&!u.star)ol(c,"Lv"+(u.lv+1),x,y-r-4,"#fff",10);
+ c.globalAlpha=1;if(!u.preview&&u.hp<u.max)hpBar(c,u.x,u.y+r+5,22,u.hp/u.max,"#16c47a")}
+function yy(c,x,y,a,s){c.save();c.translate(x,y);c.rotate(a);c.lineCap="round";c.beginPath();c.moveTo(0,0);c.lineTo(s,0);c.lineTo(s*1.6,-s*.55);c.moveTo(s,0);c.lineTo(s*1.6,s*.55);c.stroke();c.restore()}
+function bolt(c,x,y,s){c.beginPath();c.moveTo(x,y-s*.6);c.lineTo(x+s*.35,y-s*.6);c.lineTo(x+s*.1,y-s*.1);c.lineTo(x+s*.4,y-s*.1);c.lineTo(x-s*.15,y+s*.6);c.lineTo(x+s*.02,y+s*.05);c.lineTo(x-s*.28,y+s*.05);c.closePath();c.fillStyle="#ffe21a";c.fill();c.strokeStyle="#000";c.lineWidth=1.6;c.stroke()}
+function hpBar(c,x,y,w,f,col){c.fillStyle="#000";c.fillRect(x-w/2-1.5,y-1.5,w+3,6);c.fillStyle="#fff";c.fillRect(x-w/2,y,w,3);c.fillStyle=col;c.fillRect(x-w/2,y,w*clamp(f,0,1),3)}
+function drawGerm(c,e,t){const E=EN[e.k],r=e.r,x=e.x,y=e.y+e.bob+Math.sin(t*5+e.ph)*1.2,sq=1+Math.sin(t*9+e.ph)*.05;
+ c.fillStyle="rgba(0,0,0,.16)";c.beginPath();c.ellipse(x,e.y+r*.95,r*.9,r*.25,0,0,7);c.fill();
+ if(e.k==="fast"){c.strokeStyle="#000";c.lineWidth=2;c.beginPath();for(let i=0;i<=10;i++){const u=i/10;c.lineTo(x+r+u*r*1.8,y+Math.sin(u*8+t*18)*r*.35*u)}c.stroke()}
+ c.save();c.translate(x,y);c.scale(1/sq,sq);c.fillStyle=e.hit>0?"#fff":E.col;c.strokeStyle="#000";c.lineWidth=3;
+ if(e.virus){for(let i=0;i<10;i++){const a=i/10*6.283+t*.6;c.beginPath();c.moveTo(Math.cos(a)*r,Math.sin(a)*r);c.lineTo(Math.cos(a)*r*1.38,Math.sin(a)*r*1.38);c.lineWidth=2.4;c.stroke();c.beginPath();c.arc(Math.cos(a)*r*1.42,Math.sin(a)*r*1.42,r*.13,0,7);c.fillStyle="#ff6bd0";c.fill();c.stroke()}c.fillStyle=e.hit>0?"#fff":E.col;c.lineWidth=3;c.beginPath();c.arc(0,0,r,0,7)}
+ else{c.beginPath();const n=e.k==="fat"?9:7;for(let i=0;i<=n*2;i++){const a=i/(n*2)*6.283,rr=r*(i%2?1.12:.94);c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}}
+ c.fill();c.stroke();c.restore();face(c,x,y,r,true);
+ if(e.boss){c.save();c.translate(x,y-r*1.05);c.fillStyle="#ffd000";c.strokeStyle="#000";c.lineWidth=2.5;c.beginPath();c.moveTo(-r*.5,0);c.lineTo(-r*.55,-r*.45);c.lineTo(-r*.25,-r*.2);c.lineTo(0,-r*.55);c.lineTo(r*.25,-r*.2);c.lineTo(r*.55,-r*.45);c.lineTo(r*.5,0);c.closePath();c.fill();c.stroke();c.restore()}
+ if(e.mark>0){c.strokeStyle="#2b6cff";c.lineWidth=2.4;yy(c,x-r*.9,y+r*.6,2.4,5)}
+ if(e.hp<e.max)hpBar(c,x,y-r-(e.boss?r*.7:7),e.boss?50:20,e.hp/e.max,"#ff3d3d")}
+function draw(t){const d=DPR*SC;g.setTransform(d,0,0,d,0,0);let sx=0,sy=0;if(shake>0){sx=R(-3,3)*shake*2;sy=R(-3,3)*shake*2}
+ g.clearRect(0,0,W,FH);g.save();g.translate(sx,sy);
+ const lh=(FH-24)/3,cols=["#ffe1e6","#dff1ff","#e2f7dc"];
+ g.fillStyle="#fff3d6";g.fillRect(-10,-10,W+20,FH+20);
+ for(let i=0;i<3;i++){const y0=16+i*lh;g.fillStyle=cols[i];g.fillRect(40,y0+2,W-40,lh-4);g.strokeStyle="rgba(0,0,0,.12)";g.setLineDash([6,6]);g.beginPath();g.moveTo(40,y0+lh-2);g.lineTo(W,y0+lh-2);g.stroke();g.setLineDash([])}
+ for(let j=0;j<3;j++){g.fillStyle="rgba(0,0,0,.05)";g.fillRect(XS[j]-22,16,44,FH-24)}
+ // 내 몸 (왼쪽 벽)
+ g.fillStyle="#ff6b3d";g.fillRect(0,0,40,FH);g.strokeStyle="#000";g.lineWidth=3;g.beginPath();g.moveTo(40,0);g.lineTo(40,FH);g.stroke();
+ const hb=1+.08*Math.pow(Math.max(0,Math.sin(t*4.5)),6);g.save();g.translate(20,FH/2);g.scale(hb,hb);g.beginPath();g.moveTo(0,9);g.bezierCurveTo(-15,-1,-8,-13,0,-6);g.bezierCurveTo(8,-13,15,-1,0,9);g.fillStyle="#fff";g.fill();g.strokeStyle="#000";g.lineWidth=2.5;g.stroke();g.restore();
+ ol(g,"내",20,FH/2+32,"#fff",15);ol(g,"몸",20,FH/2+49,"#fff",15);
+ // 피부 장벽
+ for(let i=0;i<3;i++){const y0=16+i*lh,inB=S&&S.walls&&(mode==="battle"||mode==="wait"||mode==="over"),f=inB?S.walls[i]/wallMax():1;
+  if(f>0){const x0=WX-8,ww=13,yt=y0+5,hh=lh-10;g.fillStyle=inB&&S.wh[i]>0?"#fff":"#f6c39a";g.strokeStyle="#000";g.lineWidth=2.5;g.beginPath();g.roundRect(x0,yt,ww,hh,5);g.fill();g.stroke();
+   g.strokeStyle="rgba(150,80,40,.45)";g.lineWidth=1.2;for(let k=1;k<4;k++){const yy2=yt+hh*k/4;g.beginPath();g.moveTo(x0+2,yy2);g.lineTo(x0+ww-2,yy2);g.stroke()}
+   if(f<1){g.fillStyle="#000";g.fillRect(x0-1,yt+hh+1,ww+2,4);g.fillStyle="#f6a05a";g.fillRect(x0,yt+hh+2,ww*f,2)}}
+  else{g.fillStyle="#c98d63";for(let k=0;k<4;k++){g.beginPath();g.arc(WX-4+k*3,y0+lh-10-(k%2)*3,2.5,0,7);g.fill()}}}
+
+ if(S){
+  const ents=[...S.units.filter(u=>!u.dead).map(u=>({y:u.y,f:()=>drawUnit(g,u,t)})),...S.en.map(e=>({y:e.y,f:()=>drawGerm(g,e,t)}))].sort((a,b)=>a.y-b.y);for(const o of ents)o.f();
+  for(const s of S.shots){if(s.t==="bcell"){g.strokeStyle="#000";g.lineWidth=3.6;yy(g,s.x,s.y,Math.atan2(s.e.y-s.y,s.e.x-s.x)+Math.PI,5);g.strokeStyle="#2b6cff";g.lineWidth=2;yy(g,s.x,s.y,Math.atan2(s.e.y-s.y,s.e.x-s.x)+Math.PI,5)}else bolt(g,s.x,s.y,9)}
+  for(const f of S.fx){g.globalAlpha=1-f.t/f.l;g.fillStyle=f.col;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();g.strokeStyle="#000";g.lineWidth=1;g.stroke()}g.globalAlpha=1;
+  for(const x of S.txt){g.globalAlpha=Math.max(0,1-x.t*x.t);ol(g,x.tx||"",x.x,x.y,x.c,x.s);g.globalAlpha=1}
+  if(mode==="spin"||mode==="wait"&&!S.en.length){const c=nextWave?(()=>{const o={};nextWave.forEach(k=>o[k]=(o[k]||0)+1);return o})():{};
+   if(mode==="spin"){let y=24;g.fillStyle="rgba(255,255,255,.85)";const keys=Object.keys(c);g.beginPath();g.roundRect(W-104,14,98,20+keys.length*21,10);g.fill();g.strokeStyle="#000";g.lineWidth=2.5;g.stroke();ol(g,"오늘 올 적",W-55,30,"#ff6b3d",13);y=48;
+    for(const k of keys){const e={k,r:Math.min(9,EN[k].r*.6),x:W-86,y:y-4,bob:0,ph:0,hit:0,mark:0,hp:1,max:1,virus:!!EN[k].virus,boss:!!EN[k].boss};drawGerm(g,e,t);ol(g,(EN[k].boss?"대장":"×"+c[k]),W-46,y+1,"#fff",13);y+=21}}}
+ }
+ g.restore()}
+let last=0;function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;shake=Math.max(0,shake-dt);for(let i=0;i<spd;i++)update(dt);draw(ts/1000);requestAnimationFrame(loop)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&AC&&!P.mute)au()});
+size();hud();title();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
